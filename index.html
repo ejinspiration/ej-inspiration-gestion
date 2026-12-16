@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f1e8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EJ Gestión">
-<title>EJ Inspiration | Gestión V25.42</title>
+<title>EJ Inspiration | Gestión V25.43</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#34291f;--brown:#563827;--muted:#8b7b6c;--line:#e6d9c8;--cream:#eadfce;--bad:#f2d2d0;--warn:#f5e5ad;--ok:#dcebd7}
@@ -920,6 +920,13 @@ function renderPayments(period='all'){
 let expenseLines=[];
 
 function fundingLabel(v){return ({efectivo_ej:"Efectivo de EJ Inspiration",yappy_ej:"Yappy de EJ Inspiration",bac_ej:"Cuenta BAC de EJ Inspiration",propietaria:"Dinero personal de Stephany"})[v]||"Pendiente de clasificar";}
+async function markExpensePending(id){
+ if(!confirm("Marcar como pendiente de pago. Esto no registra un pago ni modifica el importe."))return;
+ const {data,error}=await sb.from("compras_gastos").update({pago_pendiente:true}).eq("id",id).select("id,pago_pendiente").maybeSingle();
+ if(error||data?.pago_pendiente!==true)return alert("No se pudo confirmar el estado: "+(error?.message||"el registro no se actualizó"));
+ await purchasesExpenses();
+ viewPurchaseExpense(id);
+}
 async function saveExpenseProvider(id){const nombre=document.getElementById("cgEditProvider")?.value.trim();if(!nombre)return alert("Escribe el nombre del proveedor.");const {error}=await sb.from("compras_gastos").update({proveedor:nombre}).eq("id",id);if(error)return alert("No se pudo actualizar el proveedor: "+error.message);await purchasesExpenses();viewPurchaseExpense(id);}
 async function saveFundingOrigin(id){
  const v=document.getElementById("cgOriginEdit")?.value;
@@ -938,7 +945,7 @@ function bankFee(m,amount){
 async function cashBanks(tab='movimientos'){
  const [co,ex,ac]=await Promise.all([
   sb.from('cobros').select('id,fecha,monto,metodo_pago,referencia').order('fecha',{ascending:false}),
-  sb.from('compras_gastos').select('id,fecha,total,origen_fondos,proveedor,numero_factura').order('fecha',{ascending:false}),
+  sb.from('compras_gastos').select('id,fecha,total,origen_fondos,proveedor,numero_factura,pago_pendiente').order('fecha',{ascending:false}),
   sb.from('ej_financial_actions').select('id,fecha,tipo,cuenta,monto,observacion').order('fecha',{ascending:false})
  ]);
  if(co.error||ex.error||ac.error){content.innerHTML='<div class="panel">No se pudo cargar Caja y Bancos: '+esc((co.error||ex.error||ac.error).message)+'</div>';return;}
@@ -954,14 +961,16 @@ async function cashBanks(tab='movimientos'){
   movement.push({fecha:c.fecha,concepto:'Cobro · '+(c.metodo_pago||''),cuenta:k,monto:n-fee});
  });
  gastos.forEach(g=>{
+  if(g.pago_pendiente)return;
   if(totals[g.origen_fondos]){totals[g.origen_fondos].expense+=Number(g.total||0);movement.push({fecha:g.fecha,concepto:'Compra / gasto · '+(g.proveedor||g.numero_factura||'Sin proveedor'),cuenta:g.origen_fondos,monto:-Number(g.total||0)});}
  });
  acciones.forEach(x=>{if(x.tipo==='devolucion_stephany'&&totals[x.cuenta]){totals[x.cuenta].repay+=Number(x.monto);movement.push({fecha:x.fecha,concepto:'Devolución a Stephany',cuenta:x.cuenta,monto:-Number(x.monto)});}});
- const aportado=gastos.filter(g=>g.origen_fondos==='propietaria').reduce((s,g)=>s+Number(g.total||0),0);
+ const aportado=gastos.filter(g=>g.origen_fondos==='propietaria'&&!g.pago_pendiente).reduce((s,g)=>s+Number(g.total||0),0);
  const devuelto=acciones.filter(x=>x.tipo==='devolucion_stephany').reduce((s,x)=>s+Number(x.monto||0),0);
  const fondo=acciones.reduce((s,x)=>s+(x.tipo==='reservar_fondo'?Number(x.monto):x.tipo==='liberar_fondo'?-Number(x.monto):0),0);
  const disponible=Object.values(totals).reduce((s,x)=>s+x.income-x.fee-x.expense-x.repay,0);
  const pendientes=gastos.filter(g=>!g.origen_fondos).length;
+ const totalPorPagar=gastos.filter(g=>g.pago_pendiente).reduce((s,g)=>s+Number(g.total||0),0);
  const admin=normalizeText(currentProfile?.rol)==='admin'||normalizeText(currentProfile?.rol)==='administrador';
  const nav='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px">'+[['movimientos','Movimientos'],['aportes','Aportes de Stephany'],['fondo','Fondo EJ Inspiration'],['cierre','Cierre mensual']].map(([k,v])=>'<button class="btn '+(tab===k?'':'alt')+'" onclick="cashBanks(\''+k+'\')">'+v+'</button>').join('')+'</div>';
  const name={efectivo_ej:'Efectivo en tienda',yappy_ej:'Yappy · Banco General',bac_ej:'Tarjeta y Clave · BAC'};
@@ -969,7 +978,7 @@ async function cashBanks(tab='movimientos'){
  let body='';
  if(tab==='movimientos'){
   const rows=movement.sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,150).map(x=>'<tr><td>'+esc(x.fecha)+'</td><td>'+esc(x.concepto)+'</td><td>'+esc(name[x.cuenta])+'</td><td>'+money(x.monto)+'</td></tr>').join('');
-  body='<div class="cards">'+cards+'</div><div class="panel"><div class="head"><h2>Movimientos automáticos</h2><small>'+pendientes+' gastos pendientes de clasificar</small></div><div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Cuenta</th><th>Neto</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+  body='<div class="cards">'+cards+'</div><div class="panel"><div class="head"><h2>Movimientos automáticos</h2><small>'+pendientes+' gastos pendientes de clasificar · Por pagar registrado: '+money(totalPorPagar)+'</small></div><div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Cuenta</th><th>Neto</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
  }else if(tab==='aportes'){
   body='<div class="cards"><div class="card">Gastos pagados por Stephany<div class="metric">'+money(aportado)+'</div></div><div class="card">Devuelto a Stephany<div class="metric">'+money(devuelto)+'</div></div><div class="card">Pendiente de devolución<div class="metric">'+money(aportado-devuelto)+'</div></div></div>';
   body+='<div class="panel"><h2>Devoluciones</h2><p>Los gastos ya están contabilizados. Cada devolución reduce el dinero disponible y la deuda con Stephany, sin registrar otro gasto.</p>'+ (admin?'<div class="grid"><div><label>Cuenta de EJ Inspiration</label><select id="finCuenta">'+Object.entries(name).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div><label>Monto a devolver</label><input id="finMonto" type="number" min="0.01" step="0.01"></div><div><label>Referencia / nota</label><input id="finNota" placeholder="Opcional"></div></div><button class="btn" onclick="approveFinance(\'devolucion_stephany\')">Confirmar devolución</button>':'<p>Solo Stephany puede aprobar devoluciones.</p>')+'</div>';
@@ -1006,10 +1015,10 @@ async function purchasesExpenses(){
    else if(d.destino==="Compra directa para pedido")directTotal+=v;
    else if(d.destino==="Gasto operativo")operatingTotal+=v;
  }));
- let rows=(records||[]).map(r=>`<tr><td>${esc(r.fecha)}</td><td>${esc(r.proveedor||"—")}</td><td>${esc(r.numero_factura||"—")}</td><td>${esc(r.metodo_pago||"—")}</td><td>${esc(fundingLabel(r.origen_fondos))}</td><td>${money(r.total)}</td><td><button class="btn alt" onclick="viewPurchaseExpense('${r.id}')">Ver</button></td></tr>`).join("");
+ let rows=(records||[]).map(r=>`<tr><td>${esc(r.fecha)}</td><td>${esc(r.proveedor||"—")}</td><td>${esc(r.numero_factura||"—")}</td><td>${esc(r.metodo_pago||"—")}</td><td>${esc(fundingLabel(r.origen_fondos))}</td><td>${money(r.total)}${r.pago_pendiente?' <span class="badge low">Pendiente de pago</span>':''}</td><td><button class="btn alt" onclick="viewPurchaseExpense('${r.id}')">Ver</button></td></tr>`).join("");
  window._cgRecords=records||[];
  content.innerHTML=`<div class="cards">
- <div class="card">Total desembolsado<div class="metric">${money(grand)}</div></div>
+ <div class="card">Total registrado<div class="metric">${money(grand)}</div></div>
  <div class="card">Compras inventario<div class="metric">${money(inventoryTotal)}</div></div>
  <div class="card">Costos directos<div class="metric">${money(directTotal)}</div></div>
  <div class="card">Gastos operativos<div class="metric">${money(operatingTotal)}</div></div></div>
@@ -1082,6 +1091,7 @@ function viewPurchaseExpense(id){
  let rows=(r.compra_gasto_detalles||[]).map(d=>`<tr><td>${esc(d.destino)}</td><td>${esc(d.descripcion||"—")}</td><td>${d.cantidad}</td><td>${money(d.costo_unitario)}</td><td>${money(d.total)}</td></tr>`).join("");
  cgView.innerHTML=`<div class="panel" style="background:#faf6ef"><div class="head"><h3>Detalle de compra/gasto</h3><button class="btn alt" onclick="cgView.innerHTML=''">Cerrar</button></div>
  <p><b>Fecha:</b> ${esc(r.fecha)} &nbsp; <b>Factura:</b> ${esc(r.numero_factura||"—")}</p><div class="grid"><div><label>Proveedor / comercio</label><input id="cgEditProvider" placeholder="Escribe el nombre del proveedor" value="${esc(r.proveedor||"")}"></div><div><label>Actualizar proveedor</label><button class="btn alt" onclick="saveExpenseProvider(\x27${r.id}\x27)">Guardar proveedor</button></div></div><div class="grid"><div><label>¿Con qué dinero se pagó?</label><select id="cgOriginEdit"><option value="">Pendiente de clasificar</option><option value="efectivo_ej">Efectivo de EJ Inspiration</option><option value="yappy_ej">Fondos Yappy de EJ Inspiration</option><option value="bac_ej">Cuenta BAC de EJ Inspiration</option><option value="propietaria">Dinero personal de Stephany</option></select></div><div><label>Clasificación</label><p>${esc(fundingLabel(r.origen_fondos))}</p><button class="btn alt" onclick="saveFundingOrigin(\x27${r.id}\x27)">Guardar origen</button></div></div>
+ <div class="head"><div><b>Estado del pago:</b> ${r.pago_pendiente?'<span class="badge low">Pendiente de pago</span>':'Sin marca de pendiente'}<p>La cuenta indicada no confirma que el gasto se haya pagado.</p></div>${r.pago_pendiente?'':`<button type="button" class="btn alt" onclick="markExpensePending('${r.id}')">Marcar pendiente de pago</button>`}</div>
  <table><thead><tr><th>Destino</th><th>Descripción</th><th>Cant.</th><th>Costo</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right"><b>Total: ${money(r.total)}</b></p></div>`;
  document.getElementById("cgOriginEdit").value=r.origen_fondos||"";
 }
