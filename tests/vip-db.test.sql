@@ -130,4 +130,17 @@ do $$ begin
  if (select count(*) from ej_vip_private.stamps)<>10 then raise exception 'Unexpected stamp count'; end if;
  if (select count(*) from ej_vip_private.certificates)<>1 then raise exception 'Unexpected certificate count'; end if;
 end $$;
-select 'PASS: role security, registration, private token, B/.5 minimum, partial payments, canceled and old purchases, one stamp, 10-stamp reward, single redemption, cancellation hold, token rotation and no accounting changes' as result;
+-- Anonymous requests are bounded to 30 pending new requests per hour; repeat stays idempotent.
+set role anon;
+do $ declare i int; r jsonb; begin
+ for i in 1..30 loop
+  r:=public.ej_vip_request('Solicitud ficticia '||i,'6999'||lpad(i::text,4,'0'));
+  if (r->>'received')::boolean is distinct from true then raise exception 'Unexpected queue rejection at %',i; end if;
+ end loop;
+ r:=public.ej_vip_request('Solicitud adicional','69990031');
+ if (r->>'received')::boolean is distinct from false then raise exception 'Registration queue limit not enforced'; end if;
+ r:=public.ej_vip_request('Solicitud repetida','69990001');
+ if (r->>'received')::boolean is distinct from true then raise exception 'Repeated request improperly denied'; end if;
+end $;
+reset role;
+select 'PASS: bounded registration queue, role security, registration, private token, B/.5 minimum, partial payments, canceled and old purchases, one stamp, 10-stamp reward, single redemption, cancellation hold, token rotation and no accounting changes' as result;

@@ -26,6 +26,7 @@ function fakeApp(hash='',initial={}){
   return {ctx,storage,els,calls,listeners,setData:d=>data=d,replacement:()=>replacement};
 }
 (async()=>{
+ const request=fakeApp();request.setData({received:false});request.els.name??={value:'Ana Prueba'};request.els.phone??={value:'60000001'};await request.els.signup.submit({preventDefault(){}});assert.match(request.els.status.textContent,/no podemos recibir más solicitudes/);assert.equal(request.els.submit.disabled,false);
  const a=fakeApp('#'+t);await new Promise(setImmediate);
  assert.equal(a.els.member.textContent,'Ana Ejemplo');assert.equal(a.els.stamps.children.filter(x=>x.className==='stamp filled').length,4);
  assert.equal(a.storage.size,0,'token must not be persisted without action');

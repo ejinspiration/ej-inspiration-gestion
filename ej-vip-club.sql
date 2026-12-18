@@ -90,9 +90,17 @@ language plpgsql security definer set search_path='' as $$
 declare ph text:=ej_vip_private.phone(p_phone); nm text:=trim(coalesce(p_name,''));
 begin
   if ph is null or char_length(nm) not between 2 and 100 then raise exception 'Indica un nombre válido y un celular de Panamá.'; end if;
-  if not exists(select 1 from ej_vip_private.members where phone=ph) then
-    insert into ej_vip_private.requests(phone,name) values(ph,nm) on conflict(phone) do nothing;
+  -- Serialize new anonymous submissions, bound the unverified queue, and never overwrite an existing request.
+  -- If the queue is full the client can contact EJ by WhatsApp. No paid CAPTCHA is required for this safeguard.
+  perform pg_advisory_xact_lock(917425,1);
+  if exists(select 1 from ej_vip_private.members where phone=ph) or exists(select 1 from ej_vip_private.requests where phone=ph) then
+    return jsonb_build_object('received',true);
   end if;
+  if (select count(*) from ej_vip_private.requests) >= 100 or
+     (select count(*) from ej_vip_private.requests where requested_at >= now()-interval '1 hour') >= 30 then
+    return jsonb_build_object('received',false);
+  end if;
+  insert into ej_vip_private.requests(phone,name) values(ph,nm) on conflict(phone) do nothing;
   return jsonb_build_object('received',true);
 end $$;
 -- Token-only read: never expose phone, requests, orders, personal contact list, or the customer's secret.
@@ -111,7 +119,7 @@ end $$;
 create function ej_vip_private.staff(p_action text,p_phone text,p_name text,p_order uuid,p_certificate uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare ph text:=ej_vip_private.phone(p_phone); m ej_vip_private.members%rowtype;
-  nm text:=trim(coalesce(p_name,'')); e record; cert ej_vip_private.certificates%rowtype;
+  nm text:=trim(coalesce(p_name,'')); eligible_order record; cert ej_vip_private.certificates%rowtype;
   summary_data jsonb; out_data jsonb; order_number text;
 begin
   if auth.uid() is null or not public.is_active_admin() then raise exception 'Acceso restringido a administradoras activas.' using errcode='42501'; end if;
@@ -133,10 +141,10 @@ begin
   elsif m.id is null or not m.active then
     raise exception 'La membresía no está activa.';
   elsif p_action='stamp' then
-    select * into e from ej_vip_private.eligible(m.id) where order_id=p_order;
+    select * into eligible_order from ej_vip_private.eligible(m.id) where order_id=p_order;
     if not found then raise exception 'El pedido no es elegible: verifica número, pago completo, fecha y valor mínimo B/.5.'; end if;
     insert into ej_vip_private.stamps(order_id,member_id,order_number,amount,created_by)
-      values(e.order_id,m.id,e.order_number,e.amount,auth.uid()) on conflict(order_id) do nothing;
+      values(eligible_order.order_id,m.id,eligible_order.order_number,eligible_order.amount,auth.uid()) on conflict(order_id) do nothing;
     if not found then raise exception 'Este pedido ya tiene un sello. No puede duplicarse.'; end if;
   elsif p_action='issue' then
     summary_data:=ej_vip_private.summary(m.id);
@@ -165,7 +173,7 @@ begin
     'history',coalesce((select jsonb_agg(jsonb_build_object('number',s.order_number,'amount',s.amount,'created_at',s.created_at,'valid',e.order_id is not null) order by s.created_at desc)
       from ej_vip_private.stamps s left join ej_vip_private.eligible(m.id) e on e.order_id=s.order_id where s.member_id=m.id),'[]'::jsonb),
     'certificates',coalesce((select jsonb_agg(to_jsonb(c) - 'issued_by' - 'redeemed_by' order by c.issued_at desc) from ej_vip_private.certificates c where c.member_id=m.id),'[]'::jsonb),
-    'redemption_orders',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'number',p.numero,'amount',p.total) order by p.fecha desc)
+    'redemption_orders',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'number',p.numero,'amount',p.total,'created_at',p.created_at,'stamp_created_at',(select st.created_at from ej_vip_private.stamps st where st.order_id=p.id)) order by p.fecha desc)
       from public.pedidos p left join public.clientes c on c.id=p.cliente_id
       where p.estado<>'Cancelado' and p.fecha >= (m.created_at at time zone 'America/Panama')::date and coalesce(ej_vip_private.phone(p.telefono),ej_vip_private.phone(c.telefono))=m.phone
       and not exists(select 1 from ej_vip_private.certificates ce where ce.redemption_order=p.id)),'[]'::jsonb));
