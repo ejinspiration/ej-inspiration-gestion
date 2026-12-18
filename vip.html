@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#24201d"><title>EJ VIP CLUB | EJ Inspiration</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f8f4ed;color:#2b2520;min-height:100vh}main{max-width:560px;margin:auto;padding:24px 16px 38px}h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500}header{text-align:center;padding:18px 0 25px}header p{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;color:#756757}header h1{font-size:37px;letter-spacing:.045em}header em{display:block;margin-top:10px;color:#7f6e59;font:italic 15px Georgia,serif}
+.card{background:#26221f;color:#f6e5ca;padding:26px;border-radius:23px;box-shadow:0 13px 30px #38291e22;position:relative;overflow:hidden;border:1px solid #4d4135}.card h2{font-size:30px;letter-spacing:.035em}.brand{font:12px Arial;letter-spacing:.17em;text-transform:uppercase}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:20px}.emblem{border:1px solid #ac946c;border-radius:50%;width:45px;height:45px;display:grid;place-items:center;font:italic 21px Georgia;flex:none}.tagline{color:#e0ccb0;font-size:14px;margin:12px 0 18px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0 18px}.stamp{border:1px solid #71634f;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;color:#b8a488;font-size:23px;background:#302b25}.filled{background:#dcc39b;color:#28231b;border-color:#dcc39b}.progress{color:#dac7aa;font-size:14px}.member-line{display:flex;justify-content:space-between;gap:10px;align-items:flex-end;padding-top:16px;border-top:1px solid #655747;margin-top:20px}.member-line small{display:block;color:#c6ac87;font-size:10px;letter-spacing:.12em;margin-bottom:5px}.member-line strong{font-size:17px;font-weight:600;overflow-wrap:anywhere}.reward{background:#e9d8ba;border-radius:12px;color:#33281b;padding:13px;margin-top:16px;font-size:14px;line-height:1.4}
+.panel{border:1px solid #e3d9c9;border-radius:17px;background:#fffdf9;padding:21px;margin-top:17px}.panel h2{font-size:24px;margin-bottom:10px}.panel p{font-size:14px;line-height:1.5;color:#6b6054;margin:6px 0 12px}label{display:block;font-size:13px;font-weight:600;color:#53483b;margin-top:14px}input{font:inherit;width:100%;padding:13px;border:1px solid #d9cbb5;border-radius:10px;background:#fff;margin-top:5px}input[type=checkbox]{width:auto;margin:0;align-self:flex-start;flex:none}.consent{display:flex;align-items:flex-start;gap:8px;font-weight:400;line-height:1.4}button,.link{border:0;border-radius:10px;padding:13px 15px;background:#27221e;color:#fff9ef;font-weight:700;font-size:15px;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%;margin-top:12px}button:disabled{cursor:not-allowed;opacity:.5}.outline{background:transparent;color:#29231f;border:1px solid #cbbca6}.wallet-note{text-align:center;color:#797061;font-size:13px;margin-top:10px}.rules{margin:17px 0 0;text-align:center;font-size:12px;color:#776b5c;line-height:1.6}#status{padding-top:9px;color:#765739;font-size:14px;line-height:1.5}#wallet p{margin-bottom:4px}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9f8057;outline-offset:3px}
+</style></head>
+<body><main>
+<header><p>EJ Inspiration</p><h1>EJ VIP CLUB</h1><em>Porque elegirnos también tiene su recompensa.</em></header>
+<section class="card" aria-label="Tarjeta EJ VIP CLUB">
+<div class="card-top"><div><div class="brand">EJ Inspiration</div><h2>VIP CLUB</h2></div><span class="emblem" aria-hidden="true">EJ</span></div>
+<p class="tagline">Cada compra, un detalle más cerca.</p>
+<div class="stamps" id="stamps" aria-label="Sellos acumulados"></div>
+<p class="progress" id="progress">0 / 10 sellos · B/.10 de recompensa</p>
+<div class="member-line"><div><small>MIEMBRO VIP</small><strong id="member">Tu nombre aquí</strong></div><div><small>MEMBRESÍA</small><strong id="member-number">EJ VIP</strong></div></div>
+<div class="reward" id="reward" hidden></div>
+</section>
+<section class="panel" id="register"><h2>Únete al club</h2><p>Tu membresía es gratuita. Por cada compra pagada desde B/.5 acumulas un sello. Al completar 10, obtienes un certificado de regalo de B/.10 sin vencimiento de los sellos.</p>
+<form id="signup"><label for="name">Nombre y apellido</label><input id="name" autocomplete="name" minlength="2" maxlength="100" required placeholder="Tu nombre completo"><label for="phone">Número de celular de Panamá (+507)</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" required placeholder="6000-0000"><label class="consent"><input type="checkbox" required>Autorizo a EJ Inspiration a utilizar mi nombre y celular para administrar mi membresía y contactarme para entregarme la tarjeta.</label><button id="submit">Solicitar mi tarjeta VIP</button></form>
+<div id="status" aria-live="polite"></div></section>
+<section class="panel" id="member-panel" hidden><h2>Tu tarjeta personal</h2><p id="updated" aria-live="polite">Consultando tu membresía…</p><button id="refresh" class="outline">Actualizar sellos</button><p>Guarda este enlace privado como favorito. No compartas el enlace, ya que permite consultar tu saldo.</p><a class="link outline" href="https://wa.me/50765670618" target="_blank" rel="noopener noreferrer">Contactar EJ Inspiration</a></section>
+<section class="panel" id="wallet" hidden><h2>Tu billetera digital</h2><p>La tarjeta web ya permite consultar tus sellos. La emisión de pases nativos se habilitará después de la configuración de Apple y Google.</p><button disabled>Agregar a Apple Wallet · Próximamente</button><button disabled>Agregar a Google Wallet · Próximamente</button><p class="wallet-note">Samsung: Google Wallet en dispositivos compatibles.</p></section>
+<div class="rules">Un sello por compra elegible pagada. Los abonos y pedidos cancelados no generan sellos. Los sellos no vencen. Recompensa: certificado B/.10 de EJ Inspiration.<br>Atención: +507 6567-0618</div>
+</main>
+<script>
+'use strict';
+const API="https://ntualkoalqsnumewzkmx.supabase.co", KEY="sb_publishable_hLqxBJokRpIJt5XoRO6Dzg_QkL5oTOP";
+const $=id=>document.getElementById(id);
+const phone=v=>{let d=String(v||'').replace(/\D/g,'');if(/^5076\d{7}$/.test(d))d=d.slice(3);return /^6\d{7}$/.test(d)?d:null};
+const token=location.hash.slice(1);
+function draw(n){$('stamps').replaceChildren();for(let i=0;i<10;i++){const e=document.createElement('span');e.className='stamp'+(i<n?' filled':'');e.textContent=i<n?'✓':i===9?'★':'○';e.setAttribute('aria-hidden','true');$('stamps').append(e)}$('stamps').setAttribute('aria-label',Math.min(n,10)+' de 10 sellos')}
+async function rpc(name,payload){const res=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('No fue posible conectar con el club. Intenta de nuevo.');return res.json()}
+let loading=false;
+async function refresh(){
+  if(loading)return;loading=true;
+  try{const data=await rpc('ej_vip_card',{p_token:token});
+    if(!data){$('updated').textContent='Este enlace no está activo. Solicita uno nuevo por WhatsApp.';$('wallet').hidden=true;return}
+    const n=Number(data.stamps||0);draw(n);$('member').textContent=data.name;$('member-number').textContent=data.member_number;$('progress').textContent=n+' sello(s) sin utilizar · 10 = B/.10';
+    const total=Number(data.available_certificates||0), issued=Number(data.pending||0);
+    $('reward').hidden=!(total||issued||data.hold);
+    $('reward').textContent=data.hold?'Contacta a EJ Inspiration para revisar tu recompensa.':(total?total+' certificado(s) de B/.10 por emitir. ':'')+(issued?issued+' certificado(s) disponible(s).':'');
+    $('updated').textContent='Actualizado '+new Date().toLocaleTimeString('es-PA',{hour:'2-digit',minute:'2-digit',timeZone:'America/Panama'});
+    $('wallet').hidden=false;
+  }catch(e){$('updated').textContent=e.message+' Se conserva el último saldo consultado.'}finally{loading=false}
+}
+draw(0);
+if(token){
+  $('register').hidden=true;$('member-panel').hidden=false;
+  if(!/^[a-f0-9]{64}$/.test(token)){$('updated').textContent='Enlace inválido. Contacta a EJ Inspiration.'}
+  else{refresh();$('refresh').onclick=refresh;document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000);}
+}else{
+  $('signup').addEventListener('submit',async e=>{e.preventDefault();const ph=phone($('phone').value),nm=$('name').value.trim();if(!ph||nm.length<2){$('status').textContent='Introduce tu nombre y un celular panameño válido.';return}
+    $('submit').disabled=true;$('status').textContent='Enviando solicitud…';
+    try{await rpc('ej_vip_request',{p_name:nm,p_phone:ph});$('signup').hidden=true;$('status').textContent='Solicitud recibida. EJ Inspiration verificará tu número y te enviará el enlace privado de tu tarjeta por WhatsApp. Si ya perteneces al club, puedes solicitar tu enlace de nuevo.'}
+    catch(e){$('status').textContent=e.message;$('submit').disabled=false}
+  });
+}
+</script></body></html>
