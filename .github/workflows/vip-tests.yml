@@ -1,0 +1,54 @@
+name: EJ VIP CLUB - isolated tests
+on:
+  push:
+    branches:
+      - feature/ej-vip-club
+    paths:
+      - 'ej-vip-club.sql'
+      - 'vip-admin.js'
+      - 'vip/**'
+      - 'tests/**'
+      - '.github/workflows/vip-tests.yml'
+permissions:
+  contents: read
+jobs:
+  vip-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: vip_test
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: vip_disposable
+        options: >-
+          --health-cmd "pg_isready -U vip_test -d vip_disposable"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test JavaScript card and WhatsApp message without network
+        run: |
+          node --check vip-admin.js
+          node --check vip/sw.js
+          node tests/vip-web.test.cjs
+      - name: Test migration and fidelity rules in disposable PostgreSQL
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < tests/vip-db-fixture.sql
+          docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < ej-vip-club.sql
+          docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < tests/vip-db.test.sql
+
+      - name: Test real headless Chrome with local fake API
+        run: |
+          if node -e 'process.exit(typeof WebSocket === "function" ? 0 : 1)'; then
+            node tests/vip-browser.test.cjs
+          else
+            node --experimental-websocket tests/vip-browser.test.cjs
+          fi
