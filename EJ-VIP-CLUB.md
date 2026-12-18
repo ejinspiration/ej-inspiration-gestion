@@ -1,4 +1,4 @@
-# EJ VIP CLUB — versión de desarrollo (no publicar aún)
+# EJ VIP CLUB — piloto privado aprobado
 
 ## Reglas aprobadas el 18-12-2026
 - Membresía gratuita y un sello por compra pagada de al menos B/.5.00.
@@ -6,6 +6,12 @@
 - Búsqueda por celular de Panamá, sin QR. Solo administradoras activas.
 - Un pedido es un sello, sin importar abonos o importe superior a B/.5. No retroactividad: se admite la compra del mismo día que la inscripción.
 - Si el pedido se cancela, elimina, queda impago o cambia su teléfono o valor por debajo de B/.5, su sello deja de ser válido. Los certificados emitidos quedan sujetos a revisión si faltan sellos; no se altera ninguna transacción histórica.
+
+## Piloto privado
+- Las inscripciones públicas están cerradas desde la base de datos y la interfaz; no se recopilan datos de nuevos visitantes.
+- Solo las dos administradoras activas existentes (Stephany e Ilianis) quedan autorizadas para el piloto. Cada una registra su propio número confirmado y puede tener una tarjeta piloto. No se crean cuentas, membresías, pedidos ni cobros ficticios en producción.
+- Desde Gestión → EJ VIP CLUB, iniciar sesión con la cuenta habitual, registrar el celular propio y compartir el enlace privado por WhatsApp. La apertura al público requiere aprobación posterior y un cambio explícito de configuración.
+- La tarjeta es web; WhatsApp se abre con el mensaje preparado, y la administradora pulsa Enviar. No se usa WhatsApp API, Wallet de Apple/Google ni un servicio de suscripción.
 
 ## Archivos
 - `index.html`: únicamente añade el módulo al menú y carga `vip-admin.js`.
@@ -36,7 +42,7 @@
 ## Validaciones realizadas
 - Inspección del esquema real de pedidos, cobros, clientes y permisos; revisión de integración mínima con el index existente.
 - Comprobación de sintaxis JavaScript con Node de los scripts admin, tarjeta y service worker; prueba de regresión con DOM simulado sin datos reales ni mensajes enviados. Verificadas dimensiones de iconos PNG y manifest.
-- No se ha ejecutado la migración ni probado contra la base de datos; el navegador local no dispone de binario funcional. No se afirma que esté listo para producción.
+- La suite aislada prueba PostgreSQL 17 y Chromium con API simulada; su ejecución se exige antes del despliegue. La comprobación física en iPhone y Android sigue pendiente.
 
 ## Prueba de integración aislada
 - `.github/workflows/vip-tests.yml` ejecuta los tests de navegador simulado y PostgreSQL 17 en un contenedor temporal de GitHub; no utiliza credenciales ni tablas de producción. Solo se ejecuta al modificar la rama de desarrollo.

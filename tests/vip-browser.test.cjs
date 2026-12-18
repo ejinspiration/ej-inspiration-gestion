@@ -16,7 +16,11 @@ const driver=`(async()=>{
    document.getElementById('install').click();
    await wait(()=>localStorage.getItem('ej_vip_club_private_card_v1')===location.hash.slice(1));
    check(!document.getElementById('install-guide').hidden,'Installation fallback is not shown');
+  }else if(location.search.includes('closed')){
+   await wait(()=>document.getElementById('pilot-info')&&!document.getElementById('pilot-info').hidden);
+   check(document.getElementById('register').hidden,'Public signup exposed in pilot');
   }else{
+   await wait(()=>!document.getElementById('register').hidden);
    document.getElementById('name').value='Clienta Ficticia';
    document.getElementById('phone').value='+507 6000-0001';
    document.querySelector('#signup input[type=checkbox]').checked=true;
@@ -28,7 +32,7 @@ const driver=`(async()=>{
   document.body.dataset.testStatus='pass';
  }catch(e){document.body.dataset.testStatus='failed';document.body.dataset.testError=e.message}
 })();`;
-let balance=4,registered=false;
+let balance=4,registered=false,enrollmentOpen=false;
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');
  if(req.method==='POST'){
@@ -36,6 +40,7 @@ const server=http.createServer((req,res)=>{
    res.setHeader('Content-Type','application/json');
    if(url.pathname==='/test/advance'){balance=5;return res.end('{}')}
    const p=JSON.parse(body||'{}');
+   if(url.pathname==='/rest/v1/rpc/ej_vip_enrollment_open')return res.end(JSON.stringify(enrollmentOpen));
    if(url.pathname==='/rest/v1/rpc/ej_vip_card'&&p.p_token===token)return res.end(JSON.stringify({name:'Clienta Ficticia',member_number:'TEST1234',stamps:balance,available_certificates:0,pending:0,hold:false}));
    if(url.pathname==='/rest/v1/rpc/ej_vip_request'&&p.p_phone==='60000001'){registered=true;return res.end('{"received":true}')}
    res.statusCode=400;return res.end('{"error":"fake request rejected"}');
@@ -82,8 +87,8 @@ async function run(url){
 (async()=>{try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port+'/vip/';
- await run(base);assert.equal(registered,true);
+ await run(base+'?closed');assert.equal(registered,false);enrollmentOpen=true;await run(base);assert.equal(registered,true);
  await run(base+'#'+token);assert.equal(balance,5);
- console.log('PASS: real headless Chrome registration, private card render, refresh 4→5, installation guidance and layout overflow.');
+ console.log('PASS: real headless Chrome closed pilot, public registration, private card render, refresh 4→5, installation guidance and layout overflow.');
  }finally{server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

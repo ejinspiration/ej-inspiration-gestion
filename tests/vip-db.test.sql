@@ -1,6 +1,37 @@
 -- Tests: run ONLY in the disposable PostgreSQL database created by vip-db-fixture.sql.
 \set ON_ERROR_STOP on
 set timezone='America/Panama';
+-- Pilot mode must fail closed, without any public writes. Only the pre-existing administrator is allowed one pilot card.
+set role anon;
+do $$ begin
+ if public.ej_vip_enrollment_open() is distinct from false then raise exception 'Public enrollment unexpectedly open'; end if;
+ if (public.ej_vip_request('Unsolicited','60000008')->>'received')::boolean is distinct from false then raise exception 'Pilot accepted public enrollment'; end if;
+end $$;
+reset role;
+insert into public.profiles(id,nombre,rol,activo) values('00000000-0000-4000-8000-000000000004','NEW ADMIN FICTICIA','Administradora',true);
+set role authenticated;
+set request.jwt.claim.sub='00000000-0000-4000-8000-000000000004';
+do $$ begin
+ begin perform public.ej_vip_staff('status'); raise exception 'New administrator bypassed explicit pilot scope';
+ exception when insufficient_privilege then null; end;
+end $$;
+set request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$ declare result jsonb; begin
+ result:=public.ej_vip_staff('status');
+ if (result->>'pilot')::boolean is distinct from true or result->>'pilot_name' is distinct from 'ADMIN FICTICIA' then raise exception 'Pilot status incorrect'; end if;
+ result:=public.ej_vip_staff('register','60000009','Nombre arbitrario');
+ if result->'member'->>'name' is distinct from 'ADMIN FICTICIA' then raise exception 'Pilot allowed registration under another name'; end if;
+ begin perform public.ej_vip_staff('register','60000008','Segunda'); raise exception 'Second pilot card accepted';
+ exception when others then if sqlerrm not like 'Ya tienes una tarjeta%' then raise; end if; end;
+ if public.ej_vip_staff('status')->>'pilot_phone' is distinct from '60000009' then raise exception 'Pilot card recovery failed'; end if;
+end $$;
+reset role;
+do $$ begin
+ if (select count(*) from ej_vip_private.requests)<>0 then raise exception 'Closed enrollment inserted a request'; end if;
+end $$;
+-- ONLY this isolated fixture now simulates the later public launch.
+update ej_vip_private.settings set public_enrollment=true where singleton;
+
 -- Guest cannot see tables or grant stamps; may request a new membership.
 set role anon;
 do $$
@@ -143,4 +174,4 @@ do $$ declare i int; r jsonb; begin
  if (r->>'received')::boolean is distinct from true then raise exception 'Repeated request improperly denied'; end if;
 end $$;
 reset role;
-select 'PASS: bounded registration queue, role security, registration, private token, B/.5 minimum, partial payments, canceled and old purchases, one stamp, 10-stamp reward, single redemption, cancellation hold, token rotation and no accounting changes' as result;
+select 'PASS: closed pilot, one card per authorized administrator, bounded registration queue, role security, registration, private token, B/.5 minimum, partial payments, canceled and old purchases, one stamp, 10-stamp reward, single redemption, cancellation hold, token rotation and no accounting changes' as result;

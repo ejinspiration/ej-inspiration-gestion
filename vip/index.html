@@ -16,7 +16,8 @@
 <div class="member-line"><div><small>MIEMBRO VIP</small><strong id="member">Tu nombre aquí</strong></div><div><small>MEMBRESÍA</small><strong id="member-number">EJ VIP</strong></div></div>
 <div class="reward" id="reward" hidden></div>
 </section>
-<section class="panel" id="register"><h2>Únete al club</h2><p>Tu membresía es gratuita. Por cada compra pagada desde B/.5 acumulas un sello. Al completar 10, obtienes un certificado de regalo de B/.10 sin vencimiento de los sellos.</p>
+<section class="panel" id="pilot-info"><h2>Estamos preparando el club</h2><p id="pilot-message">EJ VIP CLUB está en una etapa privada de pruebas. Las inscripciones para nuevas clientas aún no están abiertas.</p><p>Si ya recibiste una tarjeta del piloto, abre el enlace privado que te compartió EJ Inspiration o recupéralo más abajo.</p></section>
+<section class="panel" id="register" hidden><h2>Únete al club</h2><p>Tu membresía es gratuita. Por cada compra pagada desde B/.5 acumulas un sello. Al completar 10, obtienes un certificado de regalo de B/.10 sin vencimiento de los sellos.</p>
 <form id="signup"><label for="name">Nombre y apellido</label><input id="name" autocomplete="name" minlength="2" maxlength="100" required placeholder="Tu nombre completo"><label for="phone">Número de celular de Panamá (+507)</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" required placeholder="6000-0000"><label class="consent"><input type="checkbox" required>Autorizo a EJ Inspiration a utilizar mi nombre y celular para administrar mi membresía y contactarme para entregarme la tarjeta.</label><button id="submit">Solicitar mi tarjeta VIP</button></form>
 <div id="status" aria-live="polite"></div><a class="link outline" href="https://wa.me/50765670618" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></section>
 <section class="panel" id="restore"><h2>¿Ya eres miembro?</h2><p>Abre el enlace privado que recibiste por WhatsApp o pégalo aquí para recuperar tu tarjeta en este dispositivo.</p><form id="restore-form"><label for="restore-link">Enlace privado de tu tarjeta</label><input id="restore-link" type="text" autocomplete="off" spellcheck="false" required placeholder="Pega aquí el enlace"><button class="outline">Abrir mi tarjeta</button></form><p id="restore-status" aria-live="polite"></p><a class="link outline" href="https://wa.me/50765670618" target="_blank" rel="noopener noreferrer">Solicitar mi enlace por WhatsApp</a></section>
@@ -81,13 +82,15 @@ $('refresh').onclick=refresh;
 $('restore-form').onsubmit=e=>{e.preventDefault();const t=tokenFromInput($('restore-link').value);if(!t){$('restore-status').textContent='Pega el enlace privado válido que recibiste de EJ Inspiration.';return}location.replace(new URL('#'+t,base).href)};
 draw(0);
 if(token){
-  $('register').hidden=true;$('restore').hidden=true;$('member-panel').hidden=false;$('vip-card').hidden=true;
+  $('register').hidden=true;$('pilot-info').hidden=true;$('restore').hidden=true;$('member-panel').hidden=false;$('vip-card').hidden=true;
   if(!validToken(token)){$('updated').textContent='Enlace inválido. Vuelve al inicio o contacta a EJ Inspiration.';$('refresh').disabled=true}
   else{refresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000);}
 }else{
-  $('signup').addEventListener('submit',async e=>{e.preventDefault();const ph=phone($('phone').value),nm=$('name').value.trim();if(!ph||nm.length<2){$('status').textContent='Introduce tu nombre y un celular panameño válido.';return}
+  let enrollmentOpen=false;
+  rpc('ej_vip_enrollment_open',{}).then(open=>{enrollmentOpen=open===true;$('register').hidden=!enrollmentOpen;$('pilot-info').hidden=enrollmentOpen;}).catch(()=>{$('pilot-message').textContent='Las inscripciones no están disponibles en este momento.'});
+  $('signup').addEventListener('submit',async e=>{e.preventDefault();if(!enrollmentOpen)return;const ph=phone($('phone').value),nm=$('name').value.trim();if(!ph||nm.length<2){$('status').textContent='Introduce tu nombre y un celular panameño válido.';return}
     $('submit').disabled=true;$('status').textContent='Enviando solicitud…';
-    try{const result=await rpc('ej_vip_request',{p_name:nm,p_phone:ph});if(!result?.received){$('status').textContent='En este momento no podemos recibir más solicitudes. Contáctanos por WhatsApp para unirte al club.';$('submit').disabled=false;return}$('signup').hidden=true;$('status').textContent='Solicitud recibida. EJ Inspiration verificará tu número y te enviará el enlace privado de tu tarjeta por WhatsApp. Si ya perteneces al club, puedes solicitar tu enlace de nuevo.'}
+    try{const result=await rpc('ej_vip_request',{p_name:nm,p_phone:ph});if(!result?.received){if(result?.closed){enrollmentOpen=false;$('register').hidden=true;$('pilot-info').hidden=false;}$('status').textContent='En este momento no podemos recibir más solicitudes. Contáctanos por WhatsApp para unirte al club.';$('submit').disabled=false;return}$('signup').hidden=true;$('status').textContent='Solicitud recibida. EJ Inspiration verificará tu número y te enviará el enlace privado de tu tarjeta por WhatsApp. Si ya perteneces al club, puedes solicitar tu enlace de nuevo.'}
     catch(e){$('status').textContent=e.message;$('submit').disabled=false}
   });
 }
