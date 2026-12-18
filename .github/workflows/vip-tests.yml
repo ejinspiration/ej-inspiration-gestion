@@ -46,4 +46,9 @@ jobs:
           docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < tests/vip-db.test.sql
 
       - name: Test real headless Chrome with local fake API
-        run: node tests/vip-browser.test.cjs
+        run: |
+          if node -e 'process.exit(typeof WebSocket === "function" ? 0 : 1)'; then
+            node tests/vip-browser.test.cjs
+          else
+            node --experimental-websocket tests/vip-browser.test.cjs
+          fi

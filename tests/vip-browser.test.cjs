@@ -51,12 +51,33 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.webmanifest')?'application/manifest+json':'application/javascript');
  res.end(fs.readFileSync(path.join(project,file)));
 });
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function waitFor(fn,timeout=20000){const end=Date.now()+timeout;while(Date.now()<end){try{const v=await fn();if(v)return v}catch(e){}await sleep(100)}throw Error('Timed out waiting for Chrome')}
 async function run(url){
+ assert.equal(typeof WebSocket,'function','Node 22+ WebSocket is required');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vip-browser-'));
+ const proc=cp.spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+ let ws;
  try{
-  const output=await new Promise((resolve,reject)=>cp.execFile(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--user-data-dir='+dir,'--window-size=390,844','--virtual-time-budget=14000','--dump-dom',url],{timeout:45000,maxBuffer:1024*1024},(err,stdout,stderr)=>err?reject(Error('Chrome failed: '+err.message)):resolve(stdout)));
-  if(!output.includes('data-test-status="pass"'))throw Error('Browser UI did not pass: '+(output.match(/data-test-error="[^"]*"/)?.[0]||'completion marker absent'));
- }finally{fs.rmSync(dir,{recursive:true,force:true})}
+  const port=await waitFor(()=>{const f=path.join(dir,'DevToolsActivePort');if(!fs.existsSync(f))return null;return fs.readFileSync(f,'utf8').split('\n')[0]},12000);
+  const target=await (await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'})).json();
+  ws=new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
+  let id=0;const callbacks=new Map(), errors=[];
+  ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&callbacks.has(m.id)){const {resolve,reject}=callbacks.get(m.id);callbacks.delete(m.id);m.error?reject(Error(m.error.message)):resolve(m.result)}else if(m.method==='Runtime.exceptionThrown'){errors.push(m.params?.exceptionDetails?.exception?.description||m.params?.exceptionDetails?.text)}});
+  const c=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;callbacks.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}));setTimeout(()=>{if(callbacks.delete(n))reject(Error('CDP timeout '+method))},4000).unref()});
+  const evaluate=async expression=>(await c('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+  await c('Page.enable');await c('Runtime.enable');
+  await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await c('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await c('Page.navigate',{url});
+  let status;
+  try{status=await waitFor(()=>evaluate("document.body?.dataset.testStatus || ''"),18000)}
+  catch(e){const page=await evaluate("JSON.stringify({url:location.href,title:document.title,body:document.body?.innerText.slice(0,240)})");throw Error('UI completion marker absent: '+page+'; JavaScript: '+errors.join('; ').slice(0,400))}
+  if(status!=='pass')throw Error('Browser UI did not pass: '+await evaluate("document.body.dataset.testError"));
+  const viewport=await evaluate("({width:innerWidth, scroll:document.documentElement.scrollWidth})");
+  assert.equal(viewport.width,390);assert.ok(viewport.scroll<=391);
+ }finally{if(ws)ws.close();proc.kill('SIGTERM');await Promise.race([new Promise(r=>proc.once('exit',r)),sleep(1000)]);fs.rmSync(dir,{recursive:true,force:true})}
 }
 (async()=>{try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
