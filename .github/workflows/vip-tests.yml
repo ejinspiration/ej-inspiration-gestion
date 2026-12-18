@@ -44,3 +44,6 @@ jobs:
           docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < tests/vip-db-fixture.sql
           docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < ej-vip-club.sql
           docker exec -i "$CONTAINER" psql -X -v ON_ERROR_STOP=1 -U vip_test -d vip_disposable < tests/vip-db.test.sql
+
+      - name: Test real headless Chrome with local fake API
+        run: node tests/vip-browser.test.cjs
