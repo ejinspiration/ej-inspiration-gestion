@@ -150,6 +150,7 @@ begin
     select p.numero into order_number from public.pedidos p left join public.clientes c on c.id=p.cliente_id
       where p.id=p_order and p.estado<>'Cancelado'
       and p.fecha >= (cert.issued_at at time zone 'America/Panama')::date
+      and p.created_at >= cert.issued_at
       and coalesce(ej_vip_private.phone(p.telefono),ej_vip_private.phone(c.telefono))=m.phone;
     if not found then raise exception 'El canje debe asociarse a un pedido nuevo de la misma clienta.'; end if;
     if exists(select 1 from ej_vip_private.stamps s where s.order_id=p_order and s.created_at<=cert.issued_at) then raise exception 'El canje debe ser en otra compra.'; end if;
