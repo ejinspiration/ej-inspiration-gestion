@@ -2,8 +2,23 @@
 let vipState=null, vipPhone='', vipBusy=false, vipGeneration=0;
 const vipNormalize=v=>{let d=String(v||'').replace(/\D/g,'');if(/^5076\d{7}$/.test(d))d=d.slice(3);return /^6\d{7}$/.test(d)?d:''};
 const vipDate=v=>v?new Date(v).toLocaleDateString('es-PA',{timeZone:'America/Panama'}):'—';
-const vipCardUrl=token=>new URL('vip.html#'+encodeURIComponent(token),location.href).href;
-const vipPublicUrl=()=>new URL('vip.html',location.href).href;
+const vipCardUrl=token=>new URL('vip/#'+encodeURIComponent(token),location.href).href;
+const vipPublicUrl=()=>new URL('vip/',location.href).href;
+
+// Prepare the message from the confirmed balance returned by the database; never send automatically.
+function vipShareText(m,b,action='lookup'){
+  const n=Math.max(0,Number(b.stamps||0)), available=Math.max(0,Number(b.available_certificates||0)), pending=Math.max(0,Number(b.pending||0));
+  const intro=action==='register'?'¡Bienvenida a EJ VIP CLUB! Tu membresía gratuita está activa.':
+    action==='stamp'?'¡Gracias por tu compra en EJ Inspiration! Acabas de recibir un nuevo sello de EJ VIP CLUB.':
+    action==='issue'?'¡Felicidades! Hemos emitido tu certificado de regalo de B/.10.':
+    action==='redeem'?'Tu canje de certificado ha quedado registrado. ¡Gracias por elegirnos!':'Te compartimos tu tarjeta EJ VIP CLUB actualizada.';
+  const status=b.hold?'Contacta a EJ Inspiration para revisar tus recompensas.':
+    available>0?'¡Has completado 10 sellos! Tienes '+available+' certificado(s) de B/.10 por emitir.':
+    pending>0?'Tienes '+pending+' certificado(s) de B/.10 disponible(s).':'Te faltan '+(10-(n%10))+' sellos para tu siguiente certificado de B/.10.';
+  return ['¡Hola, '+m.name+'!',intro,'Sellos sin utilizar: '+n+'.',status,'Consulta tu tarjeta actualizada aquí:',vipCardUrl(m.token),'Guarda este mensaje. Tu enlace es privado; no lo compartas.'].join('\n\n');
+}
+function vipShareUrl(m,b,action){return 'https://wa.me/507'+m.phone+'?text='+encodeURIComponent(vipShareText(m,b,action));}
+
 const vipMoney=v=>'B/.'+Number(v||0).toFixed(2);
 async function vipCall(action,extra={}){
   const {data,error}=await sb.rpc('ej_vip_staff',{p_action:action,p_phone:vipPhone,...extra});
@@ -41,7 +56,7 @@ async function vipOperate(action,extra={}){
   if(vipBusy)return; const gen=vipGeneration; vipBusy=true;vipDisplayMessage('Procesando…');
   try{
     const data=await vipCall(action,extra);if(gen!==vipGeneration||title.textContent!=='EJ VIP CLUB')return;
-    vipState=data; vipRender();vipDisplayMessage(action==='stamp'?'Sello acreditado.':action==='issue'?'Certificado emitido.':action==='redeem'?'Canje registrado.':action==='register'?'Membresía activada. Comparte el enlace privado.':'');
+    vipState=data; vipRender(action);vipDisplayMessage(action==='stamp'?'Sello acreditado. Usa Enviar actualización por WhatsApp para avisar a la clienta.':action==='issue'?'Certificado emitido.':action==='redeem'?'Canje registrado.':action==='register'?'Membresía activada. Comparte el enlace privado.':'');
     if(action==='register')vipRequests();
   }catch(e){if(gen===vipGeneration)vipDisplayMessage(e.message,true)}
   finally{if(gen===vipGeneration)vipBusy=false}
@@ -55,7 +70,7 @@ async function vipRequests(){
     el.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Descartar esta solicitud?'))return;try{await vipCall('dismiss',{p_phone:b.dataset.dismiss});vipRequests()}catch(e){vipDisplayMessage(e.message,true)}});
   }catch(e){if(gen===vipGeneration&&el.isConnected)el.innerHTML='<div class="panel">Módulo pendiente de conexión o sin acceso autorizado.</div>';}
 }
-function vipRender(){
+function vipRender(action='lookup'){
   const el=document.getElementById('vip-result');if(!el||!vipState)return;
   const s=vipState;
   if(!s.member){
@@ -68,7 +83,7 @@ function vipRender(){
   <div class="vip-stamps" aria-label="${show} de 10 sellos">${marks}</div>
   <p><b>${stamps} sellos sin utilizar</b> · ${Number(b.available_certificates||0)} recompensa(s) por emitir</p>
   ${b.hold?'<p class="msg">Revisar compras anuladas o sin pago completo antes de canjear.</p>':''}
-  <div class="vip-actions"><button id="vip-share" class="btn">Enviar tarjeta por WhatsApp</button><button id="vip-copy" class="btn alt">Copiar enlace privado</button><button id="vip-rotate" class="btn alt">Reemitir enlace</button></div></div>
+  <div class="vip-actions"><button id="vip-share" class="btn">${action==='register'?'Enviar tarjeta por WhatsApp':'Enviar actualización por WhatsApp'}</button><button id="vip-copy" class="btn alt">Copiar enlace privado</button><button id="vip-rotate" class="btn alt">Reemitir enlace</button></div></div>
   <div class="panel"><h2>Acreditar sello</h2><p>Pedidos de esta clienta desde la inscripción, pagados por completo, de B/.5 o más y sin sello. Solo un sello por pedido.</p>
   ${(s.orders||[]).map(o=>`<div class="vip-row"><span><b>Pedido ${esc(o.order_number)}</b><br>${esc(o.order_date)} · ${vipMoney(o.amount)}</span><button class="btn" data-stamp="${esc(o.order_id)}">Agregar 1 sello</button></div>`).join('')||'<p>No hay compras elegibles sin sello.</p>'}</div>
   <div class="panel"><h2>Certificados de regalo</h2><p>Los 10 sellos válidos se convierten en un certificado de B/.10.00.</p>
@@ -78,7 +93,7 @@ function vipRender(){
     <p style="color:var(--muted)">El registro del canje no aplica descuentos ni cambia la caja: el valor debe registrarse correctamente en el pedido antes de confirmar el canje.</p></div>
   <div class="panel"><h2>Historial de sellos</h2>${(s.history||[]).map(o=>`<div class="vip-row"><span>Pedido ${esc(o.number)} · ${vipMoney(o.amount)} · ${vipDate(o.created_at)}</span><span class="badge ${o.valid?'':'out'}">${o.valid?'Válido':'No válido'}</span></div>`).join('')||'<p>Aún no tiene sellos.</p>'}</div>`;
   const link=vipCardUrl(m.token);
-  document.getElementById('vip-share').onclick=()=>window.open('https://wa.me/507'+m.phone+'?text='+encodeURIComponent('¡Hola, '+m.name+'! Bienvenida a EJ VIP CLUB. Guarda tu tarjeta personal y consulta tus sellos aquí: '+link+'\nNo compartas este enlace privado.'),'_blank','noopener,noreferrer');
+  document.getElementById('vip-share').onclick=()=>window.open(vipShareUrl(m,b,action),'_blank','noopener,noreferrer');
   document.getElementById('vip-copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);vipDisplayMessage('Enlace copiado. Compártelo solo con la clienta.')}catch(e){prompt('Copia el enlace privado:',link)}};
   document.getElementById('vip-rotate').onclick=()=>{if(confirm('Esto desactiva el enlace anterior. ¿Generar uno nuevo?'))vipOperate('rotate')};
   el.querySelectorAll('[data-stamp]').forEach(btn=>btn.onclick=()=>{if(confirm('¿Acreditar un sello por esta compra pagada?'))vipOperate('stamp',{p_order:btn.dataset.stamp})});

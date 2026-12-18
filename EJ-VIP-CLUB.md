@@ -10,14 +10,17 @@
 ## Archivos
 - `index.html`: únicamente añade el módulo al menú y carga `vip-admin.js`.
 - `vip-admin.js`: búsqueda, activación, solicitud, órdenes elegibles, sellos, historial, certificados, enlaces privados y WhatsApp.
-- `vip.html`: solicitud pública y tarjeta móvil con actualización del saldo al abrir, al pulsar actualizar y cada 30 segundos mientras está abierta.
+- `vip/index.html`: solicitud pública y tarjeta móvil; consulta saldo al abrir, recuperar foco, pulsar actualizar y cada 30 segundos mientras está abierta.
+- `vip.html`: redirección de enlaces previos, conserva el fragmento privado.
+- `vip/manifest.webmanifest`, `vip/sw.js` e iconos: aplicación web opcional en pantalla de inicio, con almacenamiento local explícito y caché de archivos estáticos aislada de Gestión.
+- `tests/vip-web.test.cjs`: prueba sin red de mensaje, sello visible, guardado, recuperación, revocación y aislamiento. Ejecutar `node tests/vip-web.test.cjs`.
 - `ej-vip-club.sql`: candidato de migración aislado; crea un esquema privado, RPCs de alcance limitado y tablas separadas. No ejecutado en producción.
 
 ## Decisiones de implementación por revisar con Stephany
-1. Para no depender de SMS de pago, el registro público es una solicitud. Ilianis confirma el nombre/teléfono en persona o por WhatsApp; luego activa y envía el enlace privado. El número por sí solo nunca da acceso a la tarjeta. El enlace puede invalidarse y regenerarse por una administradora. No hay mensajes automáticos.
+1. Para no depender de SMS de pago, el registro público es una solicitud. Ilianis confirma el nombre/teléfono en persona o por WhatsApp; luego activa y envía el enlace privado. El número por sí solo nunca da acceso a la tarjeta. El enlace puede invalidarse y regenerarse por una administradora. No hay mensajes automáticos: al acreditar un sello, el botón Enviar actualización por WhatsApp abre el chat con el saldo real y el mismo enlace privado. Ilianis revisa y pulsa Enviar desde su WhatsApp habitual. En búsquedas normales y otros movimientos no se afirma falsamente que se acaba de acreditar un sello.
 2. El certificado se habilita al tener 10 sellos y se emite manualmente. El canje se registra con un nuevo pedido. El sistema NO modifica el descuento, cobros, caja ni contabilidad; confirmar primero tratamiento del certificado, saldo parcial, devoluciones y descuentos con la propietaria.
 3. La página pública aún necesita protección anti-abuso (captcha o rate limit en una función de servidor) antes de abrir solicitudes al público. Confirmar privacidad y plazo de conservación de solicitudes; permitir eliminación bajo solicitud.
-4. Apple/Google Wallet: los botones están deshabilitados deliberadamente. La tarjeta web no es un pase instalado en Wallet. Apple requiere cuenta de desarrollador, Pass Type ID, certificado de firma y flujo de actualización (HTTPS/APNs). Google requiere cuenta de emisor, acceso a producción, identidad de servicio y clases/objetos de fidelidad actualizables. No guardar claves de firma en Git ni en el navegador. Revisar Samsung Wallet directo por separado; Google Wallet puede ser alternativa en dispositivos compatibles.
+4. Alternativa aprobada: tarjeta propia accesible por WhatsApp, sin Apple/Google/Samsung Wallet ni suscripciones. El acceso opcional desde inicio usa la PWA de `vip/`; no necesita app de la tienda. Guardar la tarjeta en el dispositivo exige pulsar el botón explícito; se guarda solamente el token privado, no el saldo ni nombre. En algunos teléfonos el navegador y la PWA no comparten almacenamiento: si es necesario, pegar de nuevo el enlace de WhatsApp en «¿Ya eres miembro?», y luego guardar. La tarjeta en línea siempre es la fuente oficial y no presenta un saldo antiguo como actualizado.
 
 ## Antes de activar
 - Confirmar rama de revisión; no unir a main hasta que la migración se pruebe y sea aprobada.
@@ -28,9 +31,9 @@
 - Registrar casos B/.4.99, B/.5.00; dos abonos que completan pago (un único sello); pedido sin saldo cancelado; otro teléfono; pedidos previos; repetición y concurrencia; 10 sellos; emitir una sola recompensa; intento de canje repetido; anulación/edición con sello; que el saldo se actualice en tarjeta.
 - Probar enlaces reales desde iPhone y Android, interfaz móvil, navegación del módulo y conservación de todos los demás módulos.
 - Validar los asesores de seguridad de Supabase; aplicar migración a producción solo tras aprobación; luego unir rama a main.
-- Habilitar pases nativos solo después de realizar emisión y actualización de prueba en cada plataforma.
+- Probar la instalación en Safari iPhone y Chrome/Samsung Internet Android reales, reapertura tras reinicio, recuperación si no se comparte almacenamiento, revocación del enlace, modo sin conexión y volver a conectar. No contratar plataformas de billetera ni mensajería. No se requiere notificación ni envío automático.
 
 ## Validaciones realizadas
 - Inspección del esquema real de pedidos, cobros, clientes y permisos; revisión de integración mínima con el index existente.
-- Comprobación de sintaxis JavaScript con Node de ambos scripts nuevos.
+- Comprobación de sintaxis JavaScript con Node de los scripts admin, tarjeta y service worker; prueba de regresión con DOM simulado sin datos reales ni mensajes enviados. Verificadas dimensiones de iconos PNG y manifest.
 - No se ha ejecutado la migración ni probado contra la base de datos; el navegador local no dispone de binario funcional. No se afirma que esté listo para producción.
