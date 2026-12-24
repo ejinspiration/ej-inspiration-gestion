@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f1e8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EJ Gestión">
-<title>EJ Inspiration | Gestión V25.43</title>
+<title>EJ Inspiration | Gestión V25.44</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#34291f;--brown:#563827;--muted:#8b7b6c;--line:#e6d9c8;--cream:#eadfce;--bad:#f2d2d0;--warn:#f5e5ad;--ok:#dcebd7}
@@ -738,9 +738,61 @@ async function registerPayment(id,balance){
 
 let quoteLines=[];
 let editingQuoteId=null;
+let quoteImages=[], quoteImageLoading=false, quoteFormRevision=0, quoteSaving=false;
+const QUOTE_MAX_IMAGES=6, QUOTE_IMAGE_LIMIT=400000;
+function validQuoteImages(value){
+ return Array.isArray(value)?value.filter(x=>typeof x==="string"&&x.length<=QUOTE_IMAGE_LIMIT&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(x)).slice(0,QUOTE_MAX_IMAGES):[];
+}
+function qImageCards(images,editable=false){
+ return validQuoteImages(images).map((src,i)=>`<div style="min-width:0;border:1px solid var(--line);border-radius:10px;background:white;padding:8px;text-align:center"><img src="${esc(src)}" alt="Imagen de referencia ${i+1}" style="display:block;width:100%;height:150px;object-fit:contain"><div style="margin-top:6px"><small>Imagen ${i+1}</small>${editable?` <button type="button" class="btn alt" style="padding:6px 9px;font-size:12px" onclick="qRemoveImage(${i})">Quitar</button>`:""}</div></div>`).join("");
+}
+function qRenderImages(){
+ const box=document.getElementById("qImagePreviews");if(!box)return;
+ box.innerHTML=qImageCards(quoteImages,true);
+ const info=document.getElementById("qImageCount");if(info)info.textContent=quoteImageLoading?"Preparando imágenes...":quoteImages.length+" de "+QUOTE_MAX_IMAGES+" imágenes";
+ const picker=document.getElementById("qImageInput");if(picker)picker.disabled=quoteImageLoading||quoteSaving||quoteImages.length>=QUOTE_MAX_IMAGES;
+ const btn=document.getElementById("quoteSaveBtn");if(btn)btn.disabled=quoteImageLoading||quoteSaving;
+}
+function qRemoveImage(i){if(quoteImageLoading||quoteSaving)return;quoteImages.splice(i,1);qRenderImages()}
+async function qPrepareImage(file){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Usa una imagen JPG, PNG o WebP.");
+ if(file.size>20*1024*1024)throw new Error("La imagen supera 20 MB.");
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("No se pudo leer la imagen."));image.src=url});
+  if(!image.naturalWidth||!image.naturalHeight)throw new Error("Imagen no válida.");
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)throw new Error("No se pudo preparar la imagen.");
+  let maxSide=1600;
+  for(let attempt=0;attempt<6;attempt++){
+   const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+   canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   for(const quality of [0.86,0.76,0.66,0.56]){
+    const data=canvas.toDataURL("image/jpeg",quality);if(data.length<=QUOTE_IMAGE_LIMIT&&validQuoteImages([data]).length===1)return data;
+   }
+   maxSide=Math.floor(maxSide*0.76);
+  }
+  throw new Error("No se pudo reducir la imagen; elige una más pequeña.");
+ }finally{URL.revokeObjectURL(url)}
+}
+async function qAttachImages(input){
+ if(quoteImageLoading||quoteSaving)return;
+ const files=Array.from(input.files||[]);input.value="";if(!files.length)return;
+ if(files.length>QUOTE_MAX_IMAGES-quoteImages.length)return alert("Puedes adjuntar hasta "+QUOTE_MAX_IMAGES+" imágenes por cotización. Selecciona menos archivos.");
+ const revision=quoteFormRevision;quoteImageLoading=true;qRenderImages();const errors=[];
+ try{
+  for(const file of files){
+   try{const image=await qPrepareImage(file);if(revision!==quoteFormRevision||!document.getElementById("qImageInput"))return;quoteImages.push(image);}
+   catch(e){errors.push(file.name+": "+e.message)}
+  }
+ }finally{
+  if(revision===quoteFormRevision){quoteImageLoading=false;qRenderImages();if(errors.length)alert(errors.join("\n"))}
+ }
+}
 async function quotations(){
+ quoteFormRevision++;
  const [{data:q,error},{data:clientsData},{data:catalogData}]=await Promise.all([
-  sb.from("cotizaciones").select("*,clientes(nombre,cedula_ruc,telefono,instagram),cotizacion_detalles(*)").order("created_at",{ascending:false}),
+  sb.from("cotizaciones").select("id,numero,fecha,valida_hasta,cliente_id,estado,subtotal,descuento,total,observaciones,pedido_generado,created_at,created_by,cliente_nombre,cliente_cedula_ruc,cliente_telefono,cliente_instagram,notas_cliente,clientes(nombre,cedula_ruc,telefono,instagram),cotizacion_detalles(*)").order("created_at",{ascending:false}),
   sb.from("clientes").select("id,nombre,cedula_ruc,telefono,instagram").eq("activo",true).order("nombre"),
   sb.from("catalogo_productos").select("id,codigo,nombre,precio_venta,controla_inventario,producto_inventario_id,productos(color,talla,medida,existencia)").eq("activo",true).order("nombre")
  ]);
@@ -751,6 +803,7 @@ async function quotations(){
  ${searchBox('quoteSearch','quoteTable','Buscar por cotización, cliente, celular o fecha...')}<div id="quoteForm" class="hidden"></div><div style="overflow:auto"><table id="quoteTable"><thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Válida hasta</th><th>Estado</th><th>Total</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function newQuote(){
+ quoteFormRevision++;quoteImages=[];quoteImageLoading=false;quoteSaving=false;
  editingQuoteId=null;
  quoteLines=[];
  let cs=(window._qclients||[]).map(c=>`<option value="${esc(c.nombre)}"></option>`).join("");
@@ -767,8 +820,10 @@ function newQuote(){
  <button class="btn alt" onclick="qAddLine()">+ Agregar producto</button><div id="qLines" style="margin:14px 0"></div>
  <div class="grid"><div><label>Descuento general</label><input id="qdiscount" type="number" min="0" step=".01" value="0" oninput="qRenderLines()"></div>
  <div><label>Observaciones / condiciones</label><input id="qnotes" placeholder="Ej.: 50% para iniciar producción"></div></div>
+ <div style="margin:14px 0"><label for="qClientNotes">Notas para el cliente</label><textarea id="qClientNotes" rows="4" maxlength="3000" placeholder="Escribe indicaciones o aclaraciones específicas de esta cotización (opcional)" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;margin:6px 0;resize:vertical"></textarea><small style="color:var(--muted)">Estas notas solo aparecerán en esta cotización y en el PDF del cliente.</small></div>
+ <div style="padding:14px;border:1px solid var(--line);border-radius:12px;margin:14px 0"><label for="qImageInput">Imágenes de referencia para el cliente</label><input id="qImageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="qAttachImages(this)" style="margin-bottom:5px"><small style="color:var(--muted)">Opcional · JPG, PNG o WebP · hasta 6 imágenes, 20 MB por archivo. Se ajustan automáticamente para el PDF.</small><div id="qImageCount" style="font-size:12px;color:var(--muted);margin:8px 0"></div><div id="qImagePreviews" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px"></div></div>
  <button class="btn" id="quoteSaveBtn" onclick="saveQuote()">Guardar cotización</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`;
- qRenderLines();
+ qRenderLines();qRenderImages();
 }
 function normClient(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toLowerCase()}
 function qFillClient(){
@@ -804,19 +859,19 @@ function qRenderLines(){
  qLines.innerHTML=quoteLines.length?`<table><thead><tr><th>Producto / servicio</th><th>Cant.</th><th>Precio</th><th>Total</th><th></th></tr></thead><tbody>${quoteLines.map((x,i)=>`<tr><td>${esc(x.descripcion)}${x.personalizacion?`<br><small>${esc(x.personalizacion)}</small>`:""}</td><td>${x.cantidad}</td><td>${money(x.precio_unitario)}</td><td>${money(x.cantidad*x.precio_unitario)}</td><td><button class="btn alt" onclick="quoteLines.splice(${i},1);qRenderLines()">Quitar</button></td></tr>`).join("")}</tbody></table><p style="text-align:right"><b>Subtotal:</b> ${money(sub)} &nbsp; <b>Descuento:</b> ${money(d)} &nbsp; <b>Total:</b> ${money(tot)}</p>`:"<p style='color:var(--muted)'>Agrega los productos o servicios a cotizar.</p>";
 }
 async function saveQuote(){
+ if(quoteSaving||quoteImageLoading)return;
  if(!qname.value.trim())return alert("Escribe o selecciona el cliente.");if(!qvalid.value)return alert("Indica hasta cuándo es válida.");if(!quoteLines.length)return alert("Agrega al menos una línea.");
- let clientId; try{clientId=await resolveQuoteClient();await saveManualCatalogItems(quoteLines)}catch(e){return alert("No se pudo guardar: "+e.message)}
- const cleanQuoteLines=quoteLines.map(({guardar_catalogo,...x})=>x);
- if(editingQuoteId){
-  const btn=document.getElementById("quoteSaveBtn");if(btn){btn.disabled=true;btn.textContent="Guardando cambios...";}
-  const {error:editError}=await sb.rpc("editar_cotizacion",{p_cotizacion_id:editingQuoteId,p_cliente_id:clientId,p_valida_hasta:qvalid.value,p_observaciones:qnotes.value||null,p_descuento:Number(qdiscount.value||0),p_detalles:cleanQuoteLines,p_cliente_nombre:qname.value.trim(),p_cliente_cedula_ruc:qruc.value.trim()||null,p_cliente_telefono:qphone.value.trim()||null,p_cliente_instagram:qig.value.trim()||null});
-  if(editError){if(btn){btn.disabled=false;btn.textContent="Guardar cambios";}return alert("No se pudo editar: "+editError.message+"\nEjecuta primero el SQL de actualización en Supabase.");}
-  editingQuoteId=null;alert("Cotización actualizada. Ya puedes convertirla en pedido.");await quotations();return;
- }
- const {data,error}=await sb.rpc("registrar_cotizacion",{p_cliente_id:clientId,p_valida_hasta:qvalid.value,p_observaciones:qnotes.value||null,p_descuento:Number(qdiscount.value||0),p_detalles:cleanQuoteLines});
- if(error)return alert("No se pudo guardar: "+error.message);
- await sb.from("cotizaciones").update({cliente_nombre:qname.value.trim()||null,cliente_cedula_ruc:qruc.value.trim()||null,cliente_telefono:qphone.value.trim()||null,cliente_instagram:qig.value.trim()||null}).eq("id",data.id);
- alert(`Cotización ${data.numero} guardada. Total: ${money(data.total)}`);await quotations();
+ const id=editingQuoteId,revision=quoteFormRevision;
+ const params={p_cotizacion_id:id,p_valida_hasta:qvalid.value,p_observaciones:qnotes.value.trim()||null,p_descuento:Number(qdiscount.value||0),p_cliente_nombre:qname.value.trim(),p_cliente_cedula_ruc:qruc.value.trim()||null,p_cliente_telefono:qphone.value.trim()||null,p_cliente_instagram:qig.value.trim()||null,p_notas_cliente:document.getElementById("qClientNotes").value.trim()||null,p_imagenes:quoteImages.slice()};
+ const lines=quoteLines.map(x=>({...x}));quoteSaving=true;qRenderImages();const btn=document.getElementById("quoteSaveBtn");if(btn)btn.textContent="Guardando...";
+ try{
+  params.p_cliente_id=await resolveQuoteClient();await saveManualCatalogItems(lines);
+  params.p_detalles=lines.map(({guardar_catalogo,...x})=>x);
+  const {data,error}=await sb.rpc("ej_guardar_cotizacion_adjuntos",params);
+  if(error)throw error;
+  if(revision===quoteFormRevision){editingQuoteId=null;alert(id?"Cotización actualizada.":`Cotización ${data.numero} guardada. Total: ${money(data.total)}`);if(document.getElementById("quoteForm"))await quotations()}
+ }catch(e){alert("No se pudo guardar la cotización: "+(e.message||e))}
+ finally{if(revision===quoteFormRevision){quoteSaving=false;qRenderImages();if(btn)btn.textContent=id?"Guardar cambios":"Guardar cotización"}}
 }
 function editQuote(id){
  const q=(window._quotes||[]).find(x=>x.id===id);if(!q)return;
@@ -826,18 +881,27 @@ function editQuote(id){
  const c=(window._qclients||[]).find(x=>x.id===q.cliente_id);
  qname.value=q.cliente_nombre||c?.nombre||q.clientes?.nombre||"";qruc.value=q.cliente_cedula_ruc||c?.cedula_ruc||"";qphone.value=q.cliente_telefono||c?.telefono||"";qig.value=q.cliente_instagram||c?.instagram||"";qclient.value=q.cliente_id||"";
  qvalid.value=q.valida_hasta||"";qdiscount.value=Number(q.descuento||0);qnotes.value=q.observaciones||"";
+ document.getElementById("qClientNotes").value=q.notas_cliente||"";quoteImages=validQuoteImages(q.imagenes_cotizacion);qRenderImages();
  quoteForm.querySelector("h3").textContent="Editar cotización "+q.numero;
  document.getElementById("quoteSaveBtn").textContent="Guardar cambios";
  qRenderLines();quoteForm.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function viewQuote(id){
  const q=(window._quotes||[]).find(x=>x.id===id);if(!q)return;
+ const revision=++quoteFormRevision;quoteForm.classList.remove("hidden");quoteForm.innerHTML='<p>Cargando cotización e imágenes...</p>';
+ const {data,error}=await sb.from("cotizaciones").select("notas_cliente,imagenes_cotizacion").eq("id",id).single();
+ if(revision!==quoteFormRevision||!document.getElementById("quoteForm"))return;
+ if(error){quoteForm.innerHTML='<p>No se pudo abrir la cotización: '+esc(error.message)+'</p>';return;}
+ Object.assign(q,data);
  let details=(q.cotizacion_detalles||[]).map(d=>`<tr><td>${esc(d.descripcion)}</td><td>${d.cantidad}</td><td>${money(d.precio_unitario)}</td><td>${esc(d.personalizacion||"—")}</td><td>${money(d.total)}</td></tr>`).join("");
  quoteForm.classList.remove("hidden");
  quoteForm.innerHTML=`<div class="head"><h3>${esc(q.numero)}</h3><span class="badge">${esc(q.estado)}</span></div>
  <p><b>Cliente:</b> ${esc(q.cliente_nombre||q.clientes?.nombre||"—")} &nbsp; <b>Cédula/RUC:</b> ${esc(q.cliente_cedula_ruc||q.clientes?.cedula_ruc||"—")} &nbsp; <b>Teléfono:</b> ${esc(q.cliente_telefono||q.clientes?.telefono||"—")} &nbsp; <b>Instagram:</b> ${esc(q.cliente_instagram||q.clientes?.instagram||"—")}<br><b>Fecha:</b> ${esc(q.fecha)} &nbsp; <b>Válida hasta:</b> ${esc(q.valida_hasta||"—")}</p>
  <div style="overflow:auto"><table><thead><tr><th>Producto / servicio</th><th>Cant.</th><th>Precio</th><th>Personalización</th><th>Total</th></tr></thead><tbody>${details}</tbody></table></div>
- <p style="text-align:right"><b>Total: ${money(q.total)}</b></p><p>${esc(q.observaciones||"")}</p>
+ <p style="text-align:right"><b>Total: ${money(q.total)}</b></p>
+ ${q.observaciones?`<p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Observaciones / condiciones:</b> ${esc(q.observaciones)}</p>`:""}
+ ${q.notas_cliente?`<div style="margin:14px 0;padding:12px;border-radius:10px;background:#faf7f1"><b>Notas para el cliente</b><div style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.notas_cliente)}</div></div>`:""}
+ ${validQuoteImages(q.imagenes_cotizacion).length?`<div style="margin:14px 0"><h4 style="margin:0 0 10px">Imágenes de referencia</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px">${qImageCards(q.imagenes_cotizacion)}</div></div>`:""}
  ${q.estado!=="Convertida"?`<button class="btn alt" onclick="editQuote('${q.id}')">Editar cotización</button>`:""}
  <button class="btn alt" onclick="printQuote('${q.id}')">Vista previa / Imprimir PDF</button>
  ${q.estado!=="Convertida"?`<button class="btn" onclick="convertQuote('${q.id}')">Convertir en pedido</button>`:""}
@@ -874,9 +938,11 @@ function printQuote(id){
  const q=(window._quotes||[]).find(x=>x.id===id);if(!q)return;
  const logo=window.EJ_LOGO;
  let rows=(q.cotizacion_detalles||[]).map(d=>`<tr><td>${esc(d.descripcion)}${d.personalizacion?`<br><small>${esc(d.personalizacion)}</small>`:""}</td><td>${d.cantidad}</td><td>${money(d.precio_unitario)}</td><td>${money(d.total)}</td></tr>`).join("");
- let w=window.open("","_blank");
+ const images=validQuoteImages(q.imagenes_cotizacion);
+ let w=window.open("","_blank");if(!w)return alert("Permite las ventanas emergentes para ver la cotización.");
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(q.numero)} - EJ Inspiration</title><style>
  body{font-family:Arial,sans-serif;color:#2d211b;margin:0;background:#fff}.page{max-width:800px;margin:auto;padding:42px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #5b3625;padding-bottom:18px}.top img{width:145px;background:#000}.quote{text-align:right}.quote h1{margin:0;font-size:28px}.meta{margin:28px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{background:#f7f1e7;padding:14px;border-radius:10px}table{width:100%;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #dfd2c1;text-align:left}th{font-size:12px;text-transform:uppercase}.total{text-align:right;font-size:20px;margin-top:20px}.notes{margin-top:30px;padding:16px;background:#faf7f1}.footer{margin-top:42px;border-top:1px solid #dfd2c1;padding-top:15px;font-size:12px;text-align:center;color:#715c50}@media print{.page{padding:18px}.noprint{display:none}}
+ .quote-notes-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}.quote-image-section{margin-top:24px}.quote-image-section h3{font-size:16px;margin:0 0 12px;break-after:avoid}.quote-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quote-image-grid figure{margin:0;padding:6px;border:1px solid #dfd2c1;border-radius:8px;break-inside:avoid;page-break-inside:avoid;text-align:center}.quote-image-grid img{display:block;width:100%;height:230px;object-fit:contain}.quote-image-grid figcaption{font-size:11px;color:#715c50;padding-top:5px}@media print{.quote-image-grid img{height:60mm}.quote-image-grid figure{break-inside:avoid;page-break-inside:avoid}.footer{break-inside:avoid;page-break-inside:avoid}}
  .mobile-menu-btn,.menu-overlay{display:none}
 .product-thumb{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}.photo-empty{width:54px;height:54px;border-radius:9px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:10px;text-align:center;background:#fff}.photo-preview{max-width:120px;max-height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin:4px 0 12px}.photo-modal{position:fixed;inset:0;background:#000a;z-index:120;display:flex;align-items:center;justify-content:center;padding:24px}.photo-modal img{max-width:min(900px,95vw);max-height:88vh;border-radius:14px;background:white}.photo-modal button{position:absolute;top:18px;right:18px;border:0;border-radius:999px;width:42px;height:42px;font-size:22px;cursor:pointer}
 
@@ -895,9 +961,11 @@ function printQuote(id){
  <div class="meta"><div class="box"><b>Cliente</b><br>${esc(q.clientes?.nombre||"—")}<br>${esc(q.clientes?.telefono||"")}</div><div class="box"><b>Fecha:</b> ${esc(q.fecha)}<br><b>Válida hasta:</b> ${esc(q.valida_hasta||"—")}</div></div>
  <table><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="total"><div>Subtotal: ${money(q.subtotal)}</div>${Number(q.descuento)>0?`<div>Descuento: -${money(q.descuento)}</div>`:""}<b>Total: ${money(q.total)}</b></div>
- ${q.observaciones?`<div class="notes"><b>Observaciones / condiciones</b><br>${esc(q.observaciones)}</div>`:""}
+ ${q.observaciones?`<div class="notes"><b>Observaciones / condiciones</b><div class="quote-notes-text">${esc(q.observaciones)}</div></div>`:""}
+ ${q.notas_cliente?`<div class="notes"><b>Notas</b><div class="quote-notes-text">${esc(q.notas_cliente)}</div></div>`:""}
+ ${images.length?`<section class="quote-image-section"><h3>Imágenes de referencia</h3><div class="quote-image-grid">${images.map((src,i)=>`<figure><img src="${esc(src)}" alt="Imagen de referencia ${i+1}"><figcaption>Imagen ${i+1}</figcaption></figure>`).join("")}</div></section>`:""}
  <div class="footer">EJ Inspiration · Since 2014 · Detalles personalizados para tus momentos especiales<br>Santiago, Veraguas · Instagram: @ejinspiration</div>
- <p class="noprint" style="text-align:center"><button onclick="window.print()" style="padding:12px 20px">Imprimir / Guardar como PDF</button></p>
+ <p class="noprint" style="text-align:center"><button onclick="Promise.all(Array.from(document.images).map(img=>img.decode().catch(()=>{}))).then(()=>window.print())" style="padding:12px 20px">Imprimir / Guardar como PDF</button></p>
  </div></body></html>`);w.document.close();
 }
 
