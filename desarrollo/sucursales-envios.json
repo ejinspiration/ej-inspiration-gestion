@@ -1,0 +1,375 @@
+{
+  "as_of": "2026-12-30",
+  "sources": {
+    "Servientrega": "https://servientrega.com.pa/Agencias/GetAgencias",
+    "Fletes Chavale": "https://fleteschavale.com/oficinasoriginal/"
+  },
+  "notes": [
+    "Se excluye el centro móvil de Servientrega para retiro presencial.",
+    "Confirmar admisión para retiro y flete por cobrar de cada punto, especialmente agentes externos.",
+    "No incluye tarifa nacional en la compra; el flete se cobra en destino solo si se confirma la modalidad con transportista."
+  ],
+  "branches": {
+    "Servientrega": [
+      {
+        "id": "sv-pa-parque-lefevre",
+        "province": "Panamá",
+        "name": "Parque Lefevre",
+        "address": "Vía José Agustín Arango",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-pa-el-dorado",
+        "province": "Panamá",
+        "name": "El Dorado · Plaza Aventura",
+        "address": "Plaza Aventura",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-pa-via-espana",
+        "province": "Panamá",
+        "name": "Vía España · Plaza Concordia",
+        "address": "Plaza Concordia, local 126",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-pa-paitilla",
+        "province": "Panamá",
+        "name": "Paitilla · Vía Italia",
+        "address": "Edificio Posada del Rey",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-pa-san-miguelito",
+        "province": "Panamá",
+        "name": "San Miguelito · Los Andes Mall",
+        "address": "Sótano 1, local 114",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-he-chitre",
+        "province": "Herrera",
+        "name": "Chitré",
+        "address": "Av. Julio Arjona",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-ve-santiago",
+        "province": "Veraguas",
+        "name": "Santiago",
+        "address": "Plaza Tío Fabio, local 4",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-co-aguadulce",
+        "province": "Coclé",
+        "name": "Aguadulce",
+        "address": "Av. Abelardo Herrera",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-co-penonome",
+        "province": "Coclé",
+        "name": "Penonomé",
+        "address": "Iguana Mall, local E-15",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-po-chorrera",
+        "province": "Panamá Oeste",
+        "name": "La Chorrera",
+        "address": "Av. Las Américas, edificio 5E",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-cl-colon",
+        "province": "Colón",
+        "name": "Colón",
+        "address": "Calle 11, Servi Plaza",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-bt-changuinola",
+        "province": "Bocas del Toro",
+        "name": "Changuinola",
+        "address": "Finca 8",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-ch-david-centro",
+        "province": "Chiriquí",
+        "name": "David Centro · Calle 4ª",
+        "address": "Calle 4",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-ch-david-rocio",
+        "province": "Chiriquí",
+        "name": "David · El Rocío",
+        "address": "Vía Interamericana",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-bt-almirante",
+        "province": "Bocas del Toro",
+        "name": "Almirante · Soluciones y Más",
+        "address": "Av. Olmedo Sole",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-bt-isla-colon",
+        "province": "Bocas del Toro",
+        "name": "Isla Colón · Bocas Island Express",
+        "address": "Edificio Delfín",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-bt-chiriqui-grande",
+        "province": "Bocas del Toro",
+        "name": "Chiriquí Grande · Multiservicios Zamarci",
+        "address": "Calle principal",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-bugaba",
+        "province": "Chiriquí",
+        "name": "La Concepción · Bugaba Shop Express",
+        "address": "Romero Plaza",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-rio-sereno",
+        "province": "Chiriquí",
+        "name": "Río Sereno · Farmacia Don Andrés",
+        "address": "Calle principal",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-volcan",
+        "province": "Chiriquí",
+        "name": "Volcán · Alfa Cell Tecnologic",
+        "address": "Calle principal",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-la-esperanza",
+        "province": "Chiriquí",
+        "name": "La Esperanza · Servicios y Utilería M&C",
+        "address": "Vía Puerto Armuelles",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-tole",
+        "province": "Chiriquí",
+        "name": "Tolé · Monchis Compras",
+        "address": "El Alto",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ls-guarare",
+        "province": "Los Santos",
+        "name": "Guararé · Malala",
+        "address": "Carretera Nacional",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ls-tonosi",
+        "province": "Los Santos",
+        "name": "Tonosí · Hostal Victoria Malala",
+        "address": "Calle Justino Acevedo",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-da-meteti",
+        "province": "Darién",
+        "name": "Metetí · Valeria's Boutique",
+        "address": "Plaza Mi Tierrita",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-torti",
+        "province": "Panamá",
+        "name": "Tortí · Perugraff",
+        "address": "Plaza de la Carne",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-puerto-armuelles",
+        "province": "Chiriquí",
+        "name": "Puerto Armuelles · Rapid Service Barú",
+        "address": "Entrada del hospital",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-san-francisco",
+        "province": "Panamá",
+        "name": "San Francisco · TSB Cargo",
+        "address": "Calle Andrés Mojica",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-hato-pintado",
+        "province": "Panamá",
+        "name": "Hato Pintado · Cargo Box Express",
+        "address": "Centro Comercial y Profesional San Fernando",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-mr-mail-dorado",
+        "province": "Panamá",
+        "name": "El Dorado · Mr. Mail",
+        "address": "Las Mercedes",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-cl-cristobal-este",
+        "province": "Colón",
+        "name": "Cristóbal Este · Service Freight Jare",
+        "address": "Altos de los Lagos",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-cl-san-juan",
+        "province": "Colón",
+        "name": "San Juan · Curiosidades Thamara",
+        "address": "Entrada El 20",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-po-arraijan",
+        "province": "Panamá Oeste",
+        "name": "Arraiján · PTYBUY Express",
+        "address": "Plaza Vista Alegre",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-via-argentina",
+        "province": "Panamá",
+        "name": "Vía Argentina · Mr. Mail",
+        "address": "Edificio Tang",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-chepo",
+        "province": "Panamá",
+        "name": "Chepo · Compucel",
+        "address": "Urbanización Santa Isabel",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-ch-paso-canoas",
+        "province": "Chiriquí",
+        "name": "Paso Canoas · E-Box Express",
+        "address": "Edificio Doña Fela",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-don-bosco",
+        "province": "Panamá",
+        "name": "Don Bosco · Shop Box",
+        "address": "Sector Plaza Tocumen",
+        "kind": "agente"
+      },
+      {
+        "id": "sv-pa-mananitas",
+        "province": "Panamá",
+        "name": "Mañanitas",
+        "address": "Plaza Los Pinos, local 5",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-ls-las-tablas",
+        "province": "Los Santos",
+        "name": "Las Tablas",
+        "address": "Calle Joaquín Pablo Franco",
+        "kind": "sucursal"
+      },
+      {
+        "id": "sv-co-el-valle",
+        "province": "Coclé",
+        "name": "El Valle de Antón · El Valle Express",
+        "address": "Paseo El Valle",
+        "kind": "agente"
+      }
+    ],
+    "Fletes Chavale": [
+      {
+        "id": "fc-pa-transistmica",
+        "province": "Panamá",
+        "name": "Transístmica",
+        "address": "Plaza Ágora",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-pa-san-francisco",
+        "province": "Panamá",
+        "name": "San Francisco",
+        "address": "PH Torre Coco Mar",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-po-chorrera",
+        "province": "Panamá Oeste",
+        "name": "La Chorrera",
+        "address": "Parque Libertador",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-ch-david-5",
+        "province": "Chiriquí",
+        "name": "David · Calle 5ª",
+        "address": "Av. Quinta",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-ch-david-3",
+        "province": "Chiriquí",
+        "name": "David · Calle 3ª",
+        "address": "Av. Tercera",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-ch-boquete",
+        "province": "Chiriquí",
+        "name": "Boquete",
+        "address": "Calle 3 Norte, Bajo Boquete",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-ch-bugaba",
+        "province": "Chiriquí",
+        "name": "Bugaba",
+        "address": "Calle de CACSA",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-ch-volcan",
+        "province": "Chiriquí",
+        "name": "Volcán",
+        "address": "Vía Cerro Punta",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-co-aguadulce",
+        "province": "Coclé",
+        "name": "Aguadulce",
+        "address": "Estación Maracativi",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-co-penonome",
+        "province": "Coclé",
+        "name": "Penonomé",
+        "address": "El Encanto, vía Panamericana",
+        "kind": "sucursal"
+      },
+      {
+        "id": "fc-ve-santiago",
+        "province": "Veraguas",
+        "name": "Santiago",
+        "address": "Sector Plaza Palermo",
+        "kind": "sucursal"
+      }
+    ]
+  }
+}
