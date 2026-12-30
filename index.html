@@ -53,6 +53,18 @@ main{padding:26px 30px}.top{display:flex;justify-content:space-between;align-ite
 }
 
 .finance-kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#796c5b;font-weight:700}.finance-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.finance-filter input{width:auto;margin:0;min-width:155px}.finance-note{font-size:13px;color:#655848;line-height:1.5}.finance-warning{border:1px solid #d5b578;border-left:4px solid #a57524;background:#fff8e9;padding:15px 18px;border-radius:10px;margin-bottom:18px;color:#5d431c}.finance-summary .card{border-top:3px solid #ac956e;min-width:0}.finance-summary .metric{font-variant-numeric:tabular-nums;font-size:clamp(19px,2vw,29px)}.finance-summary small{display:block;color:#706456;font-size:12px;margin-top:8px;line-height:1.3}.finance-stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:20px 0}.finance-stamp{aspect-ratio:1;border:1px solid #b5a080;border-radius:50%;display:grid;place-items:center;color:#8a7555;font-size:clamp(15px,3vw,24px);font-weight:bold}.finance-stamp.filled{background:#50392c;color:#fff}.finance-loyalty{max-width:580px;background:#fffaf1;border:1px solid #b5a080;padding:24px;border-radius:16px}.finance-summary .card strong{font-size:13px}@media(max-width:800px){.finance-filter .btn{flex:1}.finance-filter label{width:100%}.finance-filter input{width:100%}.finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-summary .card{padding:13px}.finance-summary .metric{font-size:21px}}
+/* Modernización de navegación sin alterar formularios existentes */
+:root{--bg:#f5f2eb;--card:#fffcf7;--ink:#29241f;--brown:#49382c;--muted:#756b5e;--line:#ded5c6;--cream:#e9dfce}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+aside{background:#28241f;color:#f5ebda;border-right:0}aside nav button{color:#e6dccb;margin:2px 0;font-size:14px;font-weight:600;min-height:43px;transition:background .16s,color .16s}
+aside nav button:hover,aside nav button.active{background:#c7ad80;color:#262018}
+.ej-nav-heading{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#c4b398;font-weight:700;padding:13px 12px 5px}
+aside img{border-radius:50%;max-width:134px!important}
+main{min-width:0}.top{border-bottom:1px solid var(--line);padding-bottom:14px}
+.panel,.card{border-radius:14px;box-shadow:0 4px 18px #32281708}
+.btn{min-height:42px}.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a2875c;outline-offset:2px}
+@media(min-width:801px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}.app{grid-template-columns:245px minmax(0,1fr)}}
+@media(max-width:800px){aside{background:#28241f}.ej-nav-heading{padding-top:12px}.top{align-items:flex-start}.top h1{overflow-wrap:anywhere}.finance-summary .card{min-width:0}.btn{min-height:44px}}
 </style></head>
 <body>
 <section class="login" id="login">
@@ -74,7 +86,7 @@ const SUPABASE_URL='https://ntualkoalqsnumewzkmx.supabase.co';
 const SUPABASE_KEY='sb_publishable_hLqxBJokRpIJt5XoRO6Dzg_QkL5oTOP';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,currentProfile=null;
-const modules=["Inicio","Clientes","Proveedores","Catálogo de productos","Inventario","Pedidos","Cotizaciones","Cobros","Compras y Gastos","Caja y Bancos","Ajustes","Calculadora de precios","Cierres mensuales","Reportes","Revisión de costos","Fidelidad"];
+const modules=["Inicio","Clientes","Proveedores","Catálogo de productos","Inventario","Pedidos","Cotizaciones","Cobros","Compras y Gastos","Caja y Bancos","Ajustes","Calculadora de precios","Cierres mensuales","Reportes","Revisión de costos","Fidelidad","Notificaciones"];
 
 function money(n){return "$"+Number(n||0).toFixed(2)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]))}
@@ -85,7 +97,10 @@ function searchBox(id,tableId,placeholder='Buscar por nombre, código, teléfono
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function deliveryAlert(date,status){if(!date||['Entregado','Cancelado'].includes(status))return '';const a=new Date(todayISO()+'T00:00:00'),b=new Date(date+'T00:00:00'),days=Math.round((b-a)/86400000);if(days<0)return '<span class="badge out">🔴 Atrasado</span>';if(days===0)return '<span class="badge out">🔴 Entrega hoy</span>';if(days===1)return '<span class="badge low">⚠ Entrega mañana</span>';return ''}
 function categoryOptions(current=''){const vals=[...new Set([...EJ_CATEGORIES,...((window._catalogCategories||[]).filter(Boolean))])];return vals.map(v=>`<option value="${esc(v)}" ${normalizeText(v)===normalizeText(current)?'selected':''}>${esc(v)}</option>`).join('')}
-function setupNav(){nav.innerHTML=modules.map(m=>`<button onclick="show('${m}');closeMobileMenu()">${m}</button>`).join("")}
+function setupNav(){
+ const sections=[['Dirección',['Inicio','Reportes','Notificaciones']],['Comercial',['Pedidos','Cotizaciones','Clientes','Fidelidad']],['Operaciones',['Catálogo de productos','Inventario','Proveedores','Ajustes']],['Finanzas',['Cobros','Compras y Gastos','Caja y Bancos','Calculadora de precios','Revisión de costos','Cierres mensuales']]];
+ nav.innerHTML=sections.map(([section,items])=>'<div class="ej-nav-heading">'+section+'</div>'+items.map(m=>'<button data-module="'+esc(m)+'" onclick="show(&quot;'+esc(m)+'&quot;);closeMobileMenu()">'+esc(m)+'</button>').join('')).join('');
+}
 function toggleMobileMenu(){document.querySelector('aside').classList.toggle('mobile-open');menuOverlay.classList.toggle('show')}
 function closeMobileMenu(){document.querySelector('aside').classList.remove('mobile-open');menuOverlay.classList.remove('show')}
 async function signIn(){
@@ -104,7 +119,7 @@ async function signOut(){await sb.auth.signOut();currentUser=null;currentProfile
 async function show(m){
  title.textContent=m;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.textContent===m));
  content.innerHTML='<div class="panel">Cargando...</div>';
- if(m==="Inicio")return dashboard();if(m==="Clientes")return clients();if(m==="Proveedores")return suppliers();if(m==="Catálogo de productos")return catalog();if(m==="Inventario")return inventory();if(m==="Pedidos")return orders();if(m==="Cotizaciones")return quotations();if(m==="Cobros")return payments();if(m==="Compras y Gastos")return purchasesExpenses();if(m==="Caja y Bancos")return cashBanks();if(m==="Ajustes")return adjustments();if(m==="Calculadora de precios")return priceCalculator();if(m==="Cierres mensuales")return cierresMensuales();if(m==="Reportes")return reports();if(m==="Fidelidad")return loyaltyPreview();if(m==="Revisión de costos")return costReview();
+ if(m==="Inicio")return dashboard();if(m==="Clientes")return clients();if(m==="Proveedores")return suppliers();if(m==="Catálogo de productos")return catalog();if(m==="Inventario")return inventory();if(m==="Pedidos")return orders();if(m==="Cotizaciones")return quotations();if(m==="Cobros")return payments();if(m==="Compras y Gastos")return purchasesExpenses();if(m==="Caja y Bancos")return cashBanks();if(m==="Ajustes")return adjustments();if(m==="Calculadora de precios")return priceCalculator();if(m==="Cierres mensuales")return cierresMensuales();if(m==="Reportes")return reports();if(m==="Fidelidad")return loyaltyPreview();if(m==="Revisión de costos")return costReview();if(m==="Notificaciones")return ownerNotifications();
  content.innerHTML=`<div class="panel"><h2>${m}</h2><p style="color:var(--muted)">Este módulo se conectará en la siguiente fase. La base online ya está preparada.</p></div>`;
 }
 let dashboardPeriod={mode:'month',month:''};
@@ -155,6 +170,14 @@ async function costReview(month=todayISO().slice(0,7)){
    };
    box.scrollIntoView({behavior:'smooth'});
  });
+}
+async function ownerNotifications(){
+ content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p>Cargando...</p></div>';
+ const {data,error}=await sb.from('ej_notificaciones_propietaria').select('id,actor_nombre,pedido_numero,motivo,creado_en,leida_en').order('creado_en',{ascending:false}).limit(100);
+ if(error){content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p class="finance-note">Módulo en desarrollo. Las alertas de anulación estarán disponibles al activar el registro protegido.</p></div>';return}
+ const rows=data||[];
+ content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p class="finance-note">'+rows.filter(x=>!x.leida_en).length+' sin leer</p>'+rows.map((r,i)=>'<article class="panel"><h3>'+esc(r.actor_nombre)+' anuló el pedido '+esc(r.pedido_numero)+'</h3><p>'+esc(r.motivo)+'</p><small>'+esc(new Date(r.creado_en).toLocaleString('es-PA',{timeZone:'America/Panama'}))+'</small>'+(r.leida_en?'':' <button class="btn alt ejReadNotice" data-i="'+i+'">Marcar leído</button>')+'</article>').join('')+(rows.length?'':'<p>No tienes notificaciones.</p>')+'</div>';
+ document.querySelectorAll('.ejReadNotice').forEach(b=>b.onclick=async()=>{const n=rows[Number(b.dataset.i)];const {error}=await sb.from('ej_notificaciones_propietaria').update({leida_en:new Date().toISOString()}).eq('id',n.id);if(error)return alert('No se pudo marcar como leído');ownerNotifications()});
 }
 function loyaltyRules(order,start){
  const paid=Number(order.pagado||0),total=Number(order.total||0),delivery=Number(order.delivery||0);
@@ -517,7 +540,7 @@ function newOrder(){
  <div><label>Fecha del pedido</label><input id="odate" type="date" value="${todayISO()}"><small>Indica la fecha real en que el cliente realizó el pedido.</small></div><div><label>Cliente / Razón social <span style="font-weight:400;color:var(--muted)">(existente o nuevo)</span></label><input id="oname" list="oClientList" placeholder="Escribe el nombre o selecciona un cliente" oninput="fillClient()" autocomplete="off"><datalist id="oClientList">${(window._clients||[]).map(c=>`<option value="${esc(c.nombre)}"></option>`).join("")}</datalist><input id="oclient" type="hidden"></div>
  <div><label>Fecha de entrega</label><input id="odelivery" type="date"></div>
  <div><label>Cédula / RUC</label><input id="oruc"></div><div><label>Teléfono</label><input id="ophone"></div><div><label>Instagram</label><input id="oig"></div>
- <div><label>Canal de venta</label><select id="ochannel"><option>WhatsApp</option><option>Instagram</option><option>Tienda</option><option>Otro</option></select></div>
+ <div><label>Canal de venta</label><select id="ochannel"><option>WhatsApp</option><option>Instagram</option><option>Web</option><option>Tienda</option><option>Otro</option></select></div>
  <div><label>Descuento general ($)</label><input id="odiscount" type="number" min="0" step=".01" value="0" oninput="renderLines()"></div></div>
  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
  <h3>Productos</h3><div class="grid"><div><label>Producto</label><select id="oprod" onchange="fillCatalogPrice();ejToggleInventory(this)"><option value="">Seleccionar</option><option value="__manual__">+ Agregar producto manual</option>${products}</select></div>
@@ -644,11 +667,11 @@ async function viewOrder(id){
  <div><label>Fecha de entrega</label><input id="edelivery" type="date" value="${esc(o.fecha_entrega||"")}"></div>
  <div><label>Teléfono</label><input id="ephone" value="${esc(o.telefono||"")}"></div>
  <div><label>Instagram</label><input id="eig" value="${esc(o.instagram||"")}"></div>
- <div><label>Canal de venta</label><select id="echannel">${["WhatsApp","Instagram","Tienda","Otro"].map(x=>`<option ${x===o.canal_venta?"selected":""}>${x}</option>`).join("")}</select></div>
- <div><label>Estado</label><select id="estatus">${["Pendiente","En producción","Listo","Entregado","Cancelado"].map(x=>`<option ${x===o.estado?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label>Canal de venta</label><select id="echannel">${["WhatsApp","Instagram","Web","Tienda","Otro","Cotización"].map(x=>`<option ${x===o.canal_venta?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label>Estado</label><select id="estatus">${(o.estado==="Cancelado"?["Cancelado"]:["Pendiente","En producción","Listo","Entregado"]).map(x=>`<option ${x===o.estado?"selected":""}>${x}</option>`).join("")}</select></div>
  </div>
  <label>Observaciones</label><input id="enotes" value="${esc(o.observaciones||"")}">
- <button class="btn" onclick="saveOrderHeader('${o.id}','${esc(o.estado)}')">Guardar cambios</button> <button class="btn alt" onclick="ejRemoveOrder('${o.id}')" ${o.estado==="Cancelado"?"disabled":""}>Eliminar pedido</button>
+ <button class="btn" onclick="saveOrderHeader('${o.id}','${esc(o.estado)}')">Guardar cambios</button> <button class="btn alt" onclick="ejRemoveOrder('${o.id}')" ${o.estado==="Cancelado"?"disabled":""}>Anular pedido</button>
  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
  <div class="head"><h3>Productos / servicios</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" onclick="printOrder('${o.id}')">Imprimir / PDF</button><button class="btn alt" onclick="openLinesEditor('${o.id}')">Editar productos</button></div></div>
  <div style="overflow:auto"><table><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Personalización</th><th>Total</th></tr></thead><tbody>${details}</tbody></table></div>
@@ -780,21 +803,20 @@ function printOrder(id){
 }
 async function ejRemoveOrder(id){
  const o=(window._orders||[]).find(x=>x.id===id);if(!o)return;
- if(o.estado==='Cancelado')return alert('Este pedido ya fue cancelado.');
- const paid=(o.cobros||[]).reduce((n,p)=>n+Number(p.monto||0),0);
- if(paid>0)return alert('Este pedido tiene pagos registrados. Para proteger el cierre de caja no puede eliminarse sin gestionar antes los cobros o reembolsos.');
- if(!confirm('¿Eliminar el pedido '+o.numero+'? Se marcará como cancelado, se devolverán las unidades al inventario y quedará registro para auditoría.'))return;
- const {error}=await sb.rpc('cancelar_pedido',{p_pedido_id:id});
- if(error)return alert('No se pudo eliminar: '+error.message);
- alert('Pedido '+o.numero+' cancelado correctamente. Se conserva en el historial de auditoría.');
- await orders();
+ if(o.estado==='Cancelado')return alert('Este pedido ya fue anulado.');
+ if((o.cobros||[]).length)return alert('Este pedido tiene cobros. Debe revisarse el movimiento de caja antes de anular.');
+ const reason=prompt('Motivo de anulación del pedido '+o.numero+' (mínimo 10 caracteres).');
+ if(reason===null)return;
+ if(reason.trim().length<10)return alert('Escribe un motivo completo.');
+ if(!confirm('Confirmar anulación de '+o.numero+'? El pedido no se borrará; quedará registrado y se notificará a Stephany.'))return;
+ const {error}=await sb.rpc('ej_anular_pedido_documentado',{p_pedido_id:id,p_motivo:reason.trim()});
+ if(error)return alert('No se pudo anular: '+error.message);
+ alert('Pedido anulado. Historial y aviso registrados.');await orders();
 }
 async function saveOrderHeader(id,oldStatus){
- if(estatus.value==="Cancelado" && oldStatus!=="Cancelado"){
-   if(!confirm("Cancelar el pedido devolverá al inventario las unidades físicas asociadas. ¿Continuar?"))return;
-   const {error}=await sb.rpc("cancelar_pedido",{p_pedido_id:id});
-   if(error)return alert("No se pudo cancelar: "+error.message);
- } else {
+ if(oldStatus==="Cancelado")return alert("El registro anulado se conserva sin edición.");
+ if(estatus.value==="Cancelado")return alert("Utilice Anular pedido y documente el motivo.");
+ {
    const {error}=await sb.rpc("editar_pedido_datos",{p_pedido_id:id,p_cliente_id:eclient.value,p_telefono:ephone.value,p_instagram:eig.value,p_fecha_entrega:edelivery.value||null,p_canal_venta:echannel.value,p_observaciones:enotes.value,p_estado:estatus.value});
    if(error)return alert("No se pudo editar: "+error.message);
  }
