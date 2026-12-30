@@ -10,8 +10,16 @@ self.addEventListener('fetch', e => {
   const base = new URL(self.registration.scope);
   const relative = url.pathname.slice(base.pathname.length);
   if (request.mode !== 'navigate') {
-    if (relative === 'pwa-install.js' || relative === 'manifest.webmanifest' || relative.startsWith('icons/')) e.respondWith(fetch(request, {cache:'no-store'}));
+    if (relative === 'pwa-install.js' || relative === 'ej-push.js' || relative === 'manifest.webmanifest' || relative.startsWith('icons/')) e.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }
   e.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EJ Gestión</title><body style="background:#f6f1e8;color:#34291f;font:16px Arial,sans-serif;padding:36px;max-width:540px;margin:auto"><h1>EJ Inspiration</h1><h2>Sin conexión</h2><p>Conéctate a internet para consultar información actualizada y registrar pedidos con seguridad.</p><button onclick="location.reload()" style="padding:14px 22px;border:0;border-radius:10px;background:#563827;color:white">Reintentar</button></body></html>`, {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})));
+});
+
+self.addEventListener('push',e=>{
+  let p={};try{p=e.data?.json()||{};}catch{}
+  e.waitUntil(self.registration.showNotification(String(p.title||'EJ Inspiration').slice(0,100),{body:String(p.body||'Tienes una actualización en gestión.').slice(0,160),icon:'./icons/ej-est2014-192.png',badge:'./icons/ej-est2014-192.png',tag:String(p.tag||'ej-notificacion'),data:{url:self.registration.scope}}));
+});
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();e.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});const target=windows.find(c=>c.url.startsWith(self.registration.scope));if(target){await target.focus();return;}await self.clients.openWindow(self.registration.scope);})());
 });
