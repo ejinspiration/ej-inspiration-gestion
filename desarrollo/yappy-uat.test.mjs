@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {createHmac} from 'node:crypto';import {verifyNotification,createUatOrder} from './yappy-uat.mjs';
+const domain='https://example.invalid',secretBase64=Buffer.from('test-only.suffix').toString('base64'),orderId='TEST0001',status='E';
+const hash=createHmac('sha256','test-only').update(orderId+status+domain).digest('hex');
+const conf={secretBase64,expectedDomain:domain}; assert(verifyNotification({orderId,status,domain,hash},conf)); assert(!verifyNotification({orderId,status:'C',domain,hash},conf)); assert(!verifyNotification({orderId,status,domain:'https://wrong.invalid',hash},conf)); assert(!verifyNotification({orderId,status,domain,hash:'00'},conf));
+const quote={orderId,aliasYappy:'60000000',subtotalCents:2300,taxCents:0,discountCents:0,totalCents:2300};
+const cfg={merchantId:'test',domain,ipnUrl:domain+'/ipn',enabled:true};let calls=[];
+const mock=async(url,args)=>{calls.push({url,...args,body:JSON.parse(args.body)});return {ok:true,json:async()=>({body:calls.length===1?{token:'fake-auth',epochTime:123}:{transactionId:'fake-tx',token:'fake-token',documentName:'fake-doc'}})}};
+await assert.rejects(()=>createUatOrder(quote,{...cfg,enabled:false},mock));await assert.rejects(()=>createUatOrder({...quote,totalCents:1},cfg,mock));assert.equal(calls.length,0);
+assert.equal((await createUatOrder(quote,cfg,mock)).transactionId,'fake-tx');assert.equal(calls.length,2);assert.equal(calls[1].body.total,'23.00');assert.equal(calls[1].headers.Authorization,'fake-auth');assert(calls.every(x=>x.url.startsWith('https://api-comecom-uat.yappycloud.com/')));
+console.log('Yappy UAT adapter: assertions passed (mock transport, no real API calls)');
