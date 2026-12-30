@@ -1,0 +1,305 @@
+{
+  "estado": "seleccion_aprobada_precios_pendientes",
+  "publicar": false,
+  "moneda": "USD",
+  "grupos": [
+    {
+      "categoria": "Empaques",
+      "articulos": [
+        {
+          "nombre": "Caja negra",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Caja blanca",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Caja kraft",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Bolsa negra",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Bolsa blanca",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Bolsa kraft",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        }
+      ]
+    },
+    {
+      "categoria": "Artículos personalizables",
+      "articulos": [
+        {
+          "nombre": "Agenda",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Bolígrafo",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Libreta",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Termo",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Vaso",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Copa de vino",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Taza",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Llavero",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Espejo compacto",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Destapador",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        }
+      ]
+    },
+    {
+      "categoria": "Complementos",
+      "articulos": [
+        {
+          "nombre": "Vino tinto",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Vino blanco",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Espumante",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Ferrero Rocher",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Hershey’s Kisses",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Raffaello",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Chocolates Lindt",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Café",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Velas aromáticas",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Flores artificiales",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        }
+      ]
+    },
+    {
+      "categoria": "Personalización y acabados",
+      "articulos": [
+        {
+          "nombre": "Grabado láser",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Vinil",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Nombre con vinil en el exterior del empaque",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Mensaje con vinil en el exterior del empaque",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Lazo de color",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Tarjeta con dedicatoria adentro del empaque",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Papel de seda",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        },
+        {
+          "nombre": "Relleno decorativo",
+          "precio_venta": null,
+          "costo": null,
+          "foto": null,
+          "catalogo_id": null,
+          "activo": false
+        }
+      ]
+    }
+  ],
+  "notas": [
+    "Nombre y mensaje exterior exclusivamente en vinil.",
+    "Tarjeta de dedicatoria dentro del empaque.",
+    "No activar productos hasta confirmar precio, variantes, fotos y disponibilidad; los acabados dependen del material y compatibilidad de cada SKU.",
+    "Vinos y espumantes sujetos a verificación legal y operativa de venta y entrega."
+  ]
+}
