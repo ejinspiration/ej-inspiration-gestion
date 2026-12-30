@@ -13,14 +13,19 @@ revoke all on ej_control.propietaria from public, anon, authenticated;
 create table public.ej_notificaciones_propietaria (
  id uuid primary key default gen_random_uuid(),
  destinataria uuid not null,
- actor uuid not null,
+ actor uuid,
  actor_nombre text not null,
  pedido_id uuid not null references public.pedidos(id),
  pedido_numero text not null,
- motivo text not null,
+ tipo text not null check(tipo in ('PEDIDO_NUEVO','PEDIDO_ANULADO')),
+ motivo text,
+ canal_venta text,
+ importe numeric(14,2),
+ cliente_nombre text,
+ fecha_entrega date,
  creado_en timestamptz not null default now(),
  leida_en timestamptz,
- unique(pedido_id)
+ unique(pedido_id,tipo)
 );
 alter table public.ej_notificaciones_propietaria enable row level security;
 revoke all on public.ej_notificaciones_propietaria from public,anon,authenticated;
@@ -47,8 +52,8 @@ begin
   insert into public.auditoria(usuario_id,accion,tabla,registro_id,detalle)
   values(auth.uid(),'ANULACION DOCUMENTADA','pedidos',old.id,jsonb_build_object('motivo',razon,'numero',old.numero,'estado_anterior',old.estado));
   select nombre into nombre_actor from public.profiles where id=auth.uid();
-  insert into public.ej_notificaciones_propietaria(destinataria,actor,actor_nombre,pedido_id,pedido_numero,motivo)
-  values(propietaria,auth.uid(),coalesce(nombre_actor,'Usuario autorizado'),old.id,old.numero,razon);
+  insert into public.ej_notificaciones_propietaria(destinataria,actor,actor_nombre,pedido_id,pedido_numero,tipo,motivo,canal_venta,importe,fecha_entrega)
+  values(propietaria,auth.uid(),coalesce(nombre_actor,'Usuario autorizado'),old.id,old.numero,'PEDIDO_ANULADO',razon,old.canal_venta,old.total,old.fecha_entrega);
  end if;
  return new;
 end $$;
@@ -70,4 +75,26 @@ begin
 end $$;
 revoke execute on function public.ej_anular_pedido_documentado(uuid,text) from public,anon,authenticated;
 grant execute on function public.ej_anular_pedido_documentado(uuid,text) to authenticated;
+-- El disparador diferido lee el pedido FINAL al terminar la transacción, después de las líneas y del total.
+-- No se generan avisos retroactivos. Sin destinataria configurada, no altera la operación.
+create function ej_control.notificar_pedido_nuevo() returns trigger
+language plpgsql security definer set search_path='' as $
+declare propietaria uuid; actor_id uuid; nombre_actor text; nombre_cliente text; pedido public.pedidos%rowtype;
+begin
+ select usuario_id into propietaria from ej_control.propietaria where singleton;
+ if propietaria is null then return null; end if;
+ select * into pedido from public.pedidos where id=new.id;
+ if not found or pedido.estado='Cancelado' then return null; end if;
+ actor_id:=coalesce(auth.uid(),pedido.created_by);
+ select nombre into nombre_actor from public.profiles where id=actor_id;
+ select nombre into nombre_cliente from public.clientes where id=pedido.cliente_id;
+ insert into public.ej_notificaciones_propietaria(destinataria,actor,actor_nombre,pedido_id,pedido_numero,tipo,canal_venta,importe,cliente_nombre,fecha_entrega)
+ values(propietaria,actor_id,coalesce(nombre_actor,case when lower(coalesce(pedido.canal_venta,'')) in ('web','página web','pagina web') then 'Tienda en línea' else 'Registro del sistema' end),pedido.id,pedido.numero,'PEDIDO_NUEVO',pedido.canal_venta,pedido.total,nombre_cliente,pedido.fecha_entrega)
+ on conflict(pedido_id,tipo) do nothing;
+ return null;
+end $;
+revoke all on function ej_control.notificar_pedido_nuevo() from public,anon,authenticated;
+create constraint trigger ej_aviso_pedido_nuevo after insert on public.pedidos
+deferrable initially deferred for each row execute function ej_control.notificar_pedido_nuevo();
+-- No se publican datos al cliente. La política RLS limita el aviso a su destinataria.
 commit;
