@@ -1,0 +1,11 @@
+'use strict';
+// No almacenar pedidos, información privada ni llamadas a Supabase.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  const request = e.request;
+  if (request.method !== 'GET' || request.mode !== 'navigate') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  e.respondWith(fetch(request).catch(() => new Response(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EJ Gestión</title><body style="background:#f6f1e8;color:#34291f;font:16px Arial,sans-serif;padding:36px;max-width:540px;margin:auto"><h1>EJ Inspiration</h1><h2>Sin conexión</h2><p>Conéctate a internet para consultar información actualizada y registrar pedidos con seguridad.</p><button onclick="location.reload()" style="padding:14px 22px;border:0;border-radius:10px;background:#563827;color:white">Reintentar</button></body></html>`, {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})));
+});

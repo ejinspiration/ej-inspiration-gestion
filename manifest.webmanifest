@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "EJ Inspiration · Gestión",
+  "short_name": "EJ Gestión",
+  "description": "Gestión interna de EJ Inspiration",
+  "lang": "es-PA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e8",
+  "theme_color": "#f6f1e8",
+  "icons": [
+    {
+      "src": "icons/ej-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/ej-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
