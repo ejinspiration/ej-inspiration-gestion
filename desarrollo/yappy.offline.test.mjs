@@ -1,0 +1,27 @@
+// Offline tests: fake credentials, gateway and data layer. No real Yappy request.
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import {runInNewContext} from 'node:vm';
+import {webcrypto,createHmac} from 'node:crypto';
+import assert from 'node:assert/strict';
+const source=readFileSync(new URL('../supabase/functions/ej-yappy-web/index.ts',import.meta.url),'utf8').replace(/^import .*?;\s*$/m,'');
+const env={YAPPY_SECRET:Buffer.from('offline-test-key.extra').toString('base64'),YAPPY_MERCHANT_ID:'test-only',YAPPY_IPN_URL:'https://example.invalid/ipn',SUPABASE_URL:'https://example.invalid',SUPABASE_SERVICE_ROLE_KEY:'fake',YAPPY_ENABLED:'false'};
+const domain='https://stephanypitano.com';
+let handler,callbackCalls=0,fetchCalls=0,claimCalls=0,lastState='';
+const client={rpc:async(name,args)=>{if(name==='ej_yappy_notificar'){callbackCalls++;assert.equal(args.p_id,'TEST123');return {data:true}};claimCalls++;return {data:[{id:'TEST123',monto:12.50}]}},from:()=>({update:obj=>{lastState=obj.estado;return {eq:()=>({eq:async()=>({error:null})})}}})};
+const mockFetch=async(url,opts)=>{fetchCalls++;const body=JSON.parse(opts.body);if(url.endsWith('/validate/merchant'))return Response.json({status:{code:'0000'},body:{token:'test-token',epochTime:12345}});assert.equal(body.total,'12.50');assert.equal(body.subtotal,'12.50');assert.equal(body.orderId,'TEST123');return Response.json({status:{code:'0000'},body:{transactionId:'fake-transaction',token:'fake-token',documentName:'fake-doc'}})};
+runInNewContext(stripTypeScriptTypes(source),{Deno:{env:{get:key=>env[key]},serve:fn=>handler=fn},createClient:()=>client,fetch:mockFetch,crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,atob,Response,Request,URL,AbortSignal,console});
+const post=(body,origin=domain)=>handler(new Request('https://example.invalid/ipn',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)}));
+const valid={checkoutToken:'a'.repeat(64),aliasYappy:'61234567',total:0.01};
+assert.equal((await post(valid)).status,503);assert.equal(fetchCalls,0);
+env.YAPPY_ENABLED='true';
+assert.equal((await post(valid,'https://evil.invalid')).status,405);assert.equal(fetchCalls,0);
+assert.equal((await post({...valid,aliasYappy:'123'})).status,400);assert.equal(claimCalls,0);
+const payment=await post(valid);assert.equal(payment.status,200);assert.equal(fetchCalls,2);assert.equal(lastState,'pendiente');
+const sign=(status,d)=>createHmac('sha256','offline-test-key').update('TEST123'+status+d).digest('hex');
+const ipn=(status,d,hash)=>handler(new Request('https://example.invalid/ipn?'+new URLSearchParams({orderId:'TEST123',status,domain:d,hash})));
+assert.equal((await ipn('E',domain,'0'.repeat(64))).status,403);assert.equal(callbackCalls,0);
+assert.equal((await ipn('E','https://evil.invalid',sign('E','https://evil.invalid'))).status,400);assert.equal(callbackCalls,0);
+assert.equal((await ipn('E',domain,sign('E',domain))).status,200);assert.equal(callbackCalls,1);
+assert.equal((await ipn('X',domain,sign('X',domain))).status,200);assert.equal(callbackCalls,2);
+console.log('8 payment-path checks passed with mocked Yappy and database. No real charge.');
