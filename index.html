@@ -65,6 +65,7 @@ main{min-width:0}.top{border-bottom:1px solid var(--line);padding-bottom:14px}
 .btn{min-height:42px}.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a2875c;outline-offset:2px}
 @media(min-width:801px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}.app{grid-template-columns:245px minmax(0,1fr)}}
 @media(max-width:800px){aside{background:#28241f}.ej-nav-heading{padding-top:12px}.top{align-items:flex-start}.top h1{overflow-wrap:anywhere}.finance-summary .card{min-width:0}.btn{min-height:44px}}
+.ej-notice-count{float:right;border-radius:20px;background:#b9a078;color:#251f18;padding:2px 8px;font-size:12px}.ej-notice-card{margin:12px 0;border-left:3px solid #aa956e}.ej-notice-card h3{margin:8px 0}.ej-notice-card p{margin:6px 0}.ej-notice-type{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#715b39;font-weight:700}.ej-notice-toast{position:fixed;bottom:18px;right:18px;background:#29241f;color:#fff;border:1px solid #baaa90;border-radius:12px;padding:15px 20px;font:600 14px system-ui;box-shadow:0 6px 24px #0003;z-index:1000;cursor:pointer;max-width:calc(100vw - 36px)}
 </style></head>
 <body>
 <section class="login" id="login">
@@ -113,11 +114,11 @@ async function enterApp(user){
  currentUser=user;
  const {data,error}=await sb.from("profiles").select("nombre,rol,activo").eq("id",user.id).single();
  if(error||!data||!data.activo){await sb.auth.signOut();loginMsg.textContent="Este usuario no tiene un perfil activo de EJ Inspiration.";return}
- currentProfile=data;login.style.display="none";app.style.display="grid";who.textContent=`${data.nombre} · ${data.rol}`;setupNav();show("Inicio");
+ currentProfile=data;login.style.display="none";app.style.display="grid";who.textContent=`${data.nombre} · ${data.rol}`;setupNav();show("Inicio");ejStartNotices();
 }
-async function signOut(){await sb.auth.signOut();currentUser=null;currentProfile=null;app.style.display="none";login.style.display="grid";password.value="";loginMsg.textContent=""}
+async function signOut(){ejStopNotices();await sb.auth.signOut();currentUser=null;currentProfile=null;app.style.display="none";login.style.display="grid";password.value="";loginMsg.textContent=""}
 async function show(m){
- title.textContent=m;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.textContent===m));
+ title.textContent=m;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.module===m));
  content.innerHTML='<div class="panel">Cargando...</div>';
  if(m==="Inicio")return dashboard();if(m==="Clientes")return clients();if(m==="Proveedores")return suppliers();if(m==="Catálogo de productos")return catalog();if(m==="Inventario")return inventory();if(m==="Pedidos")return orders();if(m==="Cotizaciones")return quotations();if(m==="Cobros")return payments();if(m==="Compras y Gastos")return purchasesExpenses();if(m==="Caja y Bancos")return cashBanks();if(m==="Ajustes")return adjustments();if(m==="Calculadora de precios")return priceCalculator();if(m==="Cierres mensuales")return cierresMensuales();if(m==="Reportes")return reports();if(m==="Fidelidad")return loyaltyPreview();if(m==="Revisión de costos")return costReview();if(m==="Notificaciones")return ownerNotifications();
  content.innerHTML=`<div class="panel"><h2>${m}</h2><p style="color:var(--muted)">Este módulo se conectará en la siguiente fase. La base online ya está preparada.</p></div>`;
@@ -171,13 +172,41 @@ async function costReview(month=todayISO().slice(0,7)){
    box.scrollIntoView({behavior:'smooth'});
  });
 }
+let ejNoticeTimer=null,ejNoticeLastCount=null,ejNoticeBusy=false,ejNoticeGeneration=0;
+function ejStopNotices(){
+ if(ejNoticeTimer)clearInterval(ejNoticeTimer);
+ ejNoticeTimer=null;ejNoticeLastCount=null;ejNoticeGeneration++;ejNoticeBusy=false;
+ document.getElementById('ejNoticeToast')?.remove();
+}
+function ejStartNotices(){
+ ejStopNotices();ejRefreshNoticeCount();
+ ejNoticeTimer=setInterval(ejRefreshNoticeCount,30000);
+}
+async function ejRefreshNoticeCount(){
+ if(!currentUser||ejNoticeBusy)return;
+ const generation=ejNoticeGeneration,uid=currentUser.id;ejNoticeBusy=true;
+ try{
+  const {count,error}=await sb.from('ej_notificaciones_propietaria').select('id',{count:'exact',head:true}).is('leida_en',null);
+  if(error||generation!==ejNoticeGeneration||currentUser?.id!==uid)return;
+  const n=Number(count||0),button=document.querySelector('nav button[data-module="Notificaciones"]');
+  if(button){button.querySelector('.ej-notice-count')?.remove();if(n){const badge=document.createElement('span');badge.className='ej-notice-count';badge.textContent=String(n);button.appendChild(badge)}}
+  if(ejNoticeLastCount!==null&&n>ejNoticeLastCount){
+   document.getElementById('ejNoticeToast')?.remove();
+   const toast=document.createElement('button');toast.id='ejNoticeToast';toast.className='ej-notice-toast';toast.setAttribute('role','status');toast.textContent='Tienes nuevas notificaciones. Ver avisos';toast.onclick=()=>{toast.remove();show('Notificaciones')};document.body.appendChild(toast);
+  }
+  ejNoticeLastCount=n;
+ }catch(_error){/* La alerta no interrumpe el uso del programa. */}finally{if(generation===ejNoticeGeneration)ejNoticeBusy=false}
+}
+function ejNoticeTitle(r){return r.tipo==='PEDIDO_NUEVO'?r.actor_nombre+' registró el pedido '+r.pedido_numero:r.actor_nombre+' anuló el pedido '+r.pedido_numero}
 async function ownerNotifications(){
  content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p>Cargando...</p></div>';
- const {data,error}=await sb.from('ej_notificaciones_propietaria').select('id,actor_nombre,pedido_numero,motivo,creado_en,leida_en').order('creado_en',{ascending:false}).limit(100);
- if(error){content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p class="finance-note">Módulo en desarrollo. Las alertas de anulación estarán disponibles al activar el registro protegido.</p></div>';return}
+ const {data,error}=await sb.from('ej_notificaciones_propietaria').select('id,actor_nombre,pedido_numero,tipo,motivo,canal_venta,importe,cliente_nombre,fecha_entrega,creado_en,leida_en').order('creado_en',{ascending:false}).limit(100);
+ if(error){content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p class="finance-note">Módulo en desarrollo. Las alertas de pedidos nuevos y anulaciones estarán disponibles al activar el registro protegido.</p></div>';return}
  const rows=data||[];
- content.innerHTML='<div class="panel"><h2>Notificaciones</h2><p class="finance-note">'+rows.filter(x=>!x.leida_en).length+' sin leer</p>'+rows.map((r,i)=>'<article class="panel"><h3>'+esc(r.actor_nombre)+' anuló el pedido '+esc(r.pedido_numero)+'</h3><p>'+esc(r.motivo)+'</p><small>'+esc(new Date(r.creado_en).toLocaleString('es-PA',{timeZone:'America/Panama'}))+'</small>'+(r.leida_en?'':' <button class="btn alt ejReadNotice" data-i="'+i+'">Marcar leído</button>')+'</article>').join('')+(rows.length?'':'<p>No tienes notificaciones.</p>')+'</div>';
- document.querySelectorAll('.ejReadNotice').forEach(b=>b.onclick=async()=>{const n=rows[Number(b.dataset.i)];const {error}=await sb.from('ej_notificaciones_propietaria').update({leida_en:new Date().toISOString()}).eq('id',n.id);if(error)return alert('No se pudo marcar como leído');ownerNotifications()});
+ const card=(r,i)=>'<article class="panel ej-notice-card"><span class="ej-notice-type">'+(r.tipo==='PEDIDO_NUEVO'?'Pedido nuevo':'Pedido anulado')+'</span><h3>'+esc(ejNoticeTitle(r))+'</h3>'+(r.cliente_nombre?'<p>Cliente: '+esc(r.cliente_nombre)+'</p>':'')+(r.canal_venta?'<p>Canal: '+esc(r.canal_venta)+'</p>':'')+(r.importe!=null?'<p><b>Total: '+money(r.importe)+'</b></p>':'')+(r.fecha_entrega?'<p>Entrega: '+esc(r.fecha_entrega)+'</p>':'')+(r.motivo?'<p>Motivo: '+esc(r.motivo)+'</p>':'')+'<small>'+esc(new Date(r.creado_en).toLocaleString('es-PA',{timeZone:'America/Panama'}))+'</small>'+(r.leida_en?'':' <button class="btn alt ejReadNotice" data-i="'+i+'">Marcar leído</button>')+'</article>';
+ content.innerHTML='<div class="panel"><div class="head"><div><h2>Notificaciones</h2><p class="finance-note">Últimos '+rows.length+' avisos</p></div><button class="btn alt" onclick="ownerNotifications()">Actualizar</button></div>'+rows.map(card).join('')+(rows.length?'':'<p>No tienes notificaciones.</p>')+'</div>';
+ document.querySelectorAll('.ejReadNotice').forEach(b=>b.onclick=async()=>{const n=rows[Number(b.dataset.i)];const {error}=await sb.from('ej_notificaciones_propietaria').update({leida_en:new Date().toISOString()}).eq('id',n.id);if(error)return alert('No se pudo marcar como leído');ejRefreshNoticeCount();ownerNotifications()});
+ ejRefreshNoticeCount();
 }
 function loyaltyRules(order,start){
  const paid=Number(order.pagado||0),total=Number(order.total||0),delivery=Number(order.delivery||0);
