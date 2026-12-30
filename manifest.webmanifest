@@ -1,0 +1,25 @@
+{
+  "name": "EJ Inspiration Gestión",
+  "short_name": "EJ Gestión",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2eb",
+  "theme_color": "#29241f",
+  "lang": "es-PA",
+  "icons": [
+    {
+      "src": "icons/ej-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/ej-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
