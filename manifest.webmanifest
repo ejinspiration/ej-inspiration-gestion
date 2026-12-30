@@ -11,13 +11,13 @@
   "theme_color": "#f6f1e8",
   "icons": [
     {
-      "src": "icons/ej-192.png",
+      "src": "icons/ej-est2014-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/ej-512.png",
+      "src": "icons/ej-est2014-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
