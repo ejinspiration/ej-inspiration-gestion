@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f0e9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EJ Gestión">
-<title>EJ Inspiration | Gestión V25.50</title>
+<title>EJ Inspiration | Gestión V25.51</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#34291f;--brown:#563827;--muted:#8b7b6c;--line:#e6d9c8;--cream:#eadfce;--bad:#f2d2d0;--warn:#f5e5ad;--ok:#dcebd7}
@@ -277,7 +277,7 @@ th{letter-spacing:.05em;font-weight:650;color:#766b5b}td{border-color:#eee8de}tb
  <label>Contraseña</label><input id="password" type="password" autocomplete="current-password">
  <button class="btn full" onclick="signIn()">Iniciar sesión</button><button type="button" class="ej-forgot-btn" id="ejForgotButton" onclick="ejRequestRecovery()">¿Olvidaste tu contraseña?</button><div class="msg" id="loginMsg" role="status"></div><button type="button" class="btn alt full ej-install-btn" data-ej-install aria-controls="ejInstallLogin" aria-expanded="false">Instalar aplicación</button><div id="ejInstallLogin" class="ej-install-help" hidden><strong>iPhone:</strong> en Safari, Compartir → Añadir a pantalla de inicio.<br><strong>Android:</strong> en Chrome, menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio.<br>Se requiere internet para gestionar pedidos y ver datos actualizados.</div></div>
 </section>
-<section class="login" id="ejRecoveryPanel" style="display:none"><div class="loginbox"><img src="./icons/ej-est2014-192.png" alt="EJ Inspiration" width="72" height="72" style="display:block;margin:0 auto 18px;border-radius:12px"><h2>Crear nueva contraseña</h2><p class="sub">Elige una contraseña nueva para tu cuenta.</p><label for="ejNewPass">Nueva contraseña</label><input id="ejNewPass" type="password" autocomplete="new-password" minlength="8"><label for="ejConfirmPass">Confirmar contraseña</label><input id="ejConfirmPass" type="password" autocomplete="new-password" minlength="8"><button class="btn full" id="ejSavePass" onclick="ejSaveRecovery()">Guardar contraseña</button><div class="msg" id="ejRecoveryMsg" role="status"></div></div></section>
+<section class="login" id="ejRecoveryPanel" style="display:none"><div class="loginbox"><img src="./icons/ej-est2014-192.png" alt="EJ Inspiration" width="72" height="72" style="display:block;margin:0 auto 18px;border-radius:12px"><h2>Crear nueva contraseña</h2><p class="sub">Elige una contraseña nueva para tu cuenta.</p><label for="ejNewPass">Nueva contraseña</label><input id="ejNewPass" type="password" autocomplete="new-password" minlength="8"><label for="ejConfirmPass">Confirmar contraseña</label><input id="ejConfirmPass" type="password" autocomplete="new-password" minlength="8"><button class="btn full" id="ejSavePass" onclick="ejSaveRecovery()">Guardar contraseña</button><div class="msg" id="ejRecoveryMsg" role="status"></div><button class="btn full" type="button" style="margin-top:8px" onclick="ejCancelRecovery()">Volver al inicio de sesión</button></div></section>
 
 <div class="app" id="app"><button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú" onclick="toggleMobileMenu()">☰</button><div class="menu-overlay" id="menuOverlay" onclick="closeMobileMenu()"></div>
 
@@ -291,10 +291,10 @@ const SUPABASE_URL='https://ntualkoalqsnumewzkmx.supabase.co';
 const SUPABASE_KEY='sb_publishable_hLqxBJokRpIJt5XoRO6Dzg_QkL5oTOP';
 const ejRecoveryIncoming=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery"||new URLSearchParams(location.search).get("type")==="recovery";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let ejRecoveryActive=false;let ejRecoveryUser=null;
+let ejRecoveryActive=false;let ejRecoveryUser=null;let ejTemporaryActive=false;
 let currentUser=null,currentProfile=null;
 const modules=["Inicio","Pedidos","Cotizaciones","Clientes","Cobros","Compras y Gastos","Caja y Bancos","Catálogo de productos","Inventario","Proveedores","Ajustes","Calculadora de precios","Finanzas","Historial de actividad"];
-const ejPrivateModules=new Set(["Finanzas","Cierres mensuales","Reportes","Historial de actividad","Conciliación de apertura"]);
+const ejPrivateModules=new Set(["Finanzas","Cierres mensuales","Reportes","Historial de actividad","Conciliación de apertura","Gestión de usuarios"]);
 const ejFinanceRoutes=["Finanzas","Reportes","Caja y Bancos","Cierres mensuales","Conciliación de apertura"];
 function ejOwner(){return currentProfile?.acceso_direccion===true}
 
@@ -308,7 +308,7 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
 function deliveryAlert(date,status){if(!date||['Entregado','Cancelado'].includes(status))return '';const a=new Date(todayISO()+'T00:00:00'),b=new Date(date+'T00:00:00'),days=Math.round((b-a)/86400000);if(days<0)return '<span class="badge out">🔴 Atrasado</span>';if(days===0)return '<span class="badge out">🔴 Entrega hoy</span>';if(days===1)return '<span class="badge low">⚠ Entrega mañana</span>';return ''}
 function categoryOptions(current=''){const vals=[...new Set([...EJ_CATEGORIES,...((window._catalogCategories||[]).filter(Boolean))])];return vals.map(v=>`<option value="${esc(v)}" ${normalizeText(v)===normalizeText(current)?'selected':''}>${esc(v)}</option>`).join('')}
 function setupNav(){
- const groups=[["",["Inicio"]],["Ventas",["Pedidos","Cotizaciones","Clientes","Cobros"]],["Operación",["Compras y Gastos","Catálogo de productos","Inventario","Proveedores","Ajustes","Calculadora de precios"]],["Dirección",["Finanzas","Historial de actividad"]]];
+ const groups=[["",["Inicio"]],["Ventas",["Pedidos","Cotizaciones","Clientes","Cobros"]],["Operación",["Compras y Gastos","Catálogo de productos","Inventario","Proveedores","Ajustes","Calculadora de precios"]],["Dirección",["Finanzas","Historial de actividad","Gestión de usuarios"]]];
  if(!ejOwner()){groups.pop();groups[1][1].push("Caja y Bancos")}
  nav.innerHTML=groups.map(([label,items])=>`<div class="ej-nav-group">${label?`<div class="ej-nav-label">${label}</div>`:''}${items.map(m=>`<button data-route="${m}" onclick="show('${m}');closeMobileMenu()">${m==='Ajustes'?'Ajustes de inventario':m}</button>`).join("")}</div>`).join("");
 }
@@ -316,10 +316,11 @@ function toggleMobileMenu(){document.querySelector('aside').classList.toggle('mo
 function closeMobileMenu(){document.querySelector('aside').classList.remove('mobile-open');menuOverlay.classList.remove('show')}
 function ejShowRecovery(session){
  if(!session?.user)return;
- ejRecoveryActive=true;ejRecoveryUser=session.user.id;
+ ejRecoveryActive=true;ejRecoveryUser=session.user.id;ejTemporaryActive=session.user.app_metadata?.ej_temporary_password===true;
  currentUser=null;currentProfile=null;login.style.display="none";app.style.display="none";
- document.getElementById("ejRecoveryPanel").style.display="grid";
+ document.getElementById("ejRecoveryPanel").style.display="grid";document.getElementById("ejRecoveryMsg").textContent=ejTemporaryActive?"Tu contraseña es temporal. Elige una nueva de al menos 12 caracteres.":"";
 }
+async function ejCancelRecovery(){await sb.auth.signOut({scope:"local"});ejRecoveryActive=false;ejRecoveryUser=null;ejTemporaryActive=false;document.getElementById("ejRecoveryPanel").style.display="none";document.getElementById("ejNewPass").value="";document.getElementById("ejConfirmPass").value="";login.style.display="grid";password.value="";loginMsg.textContent="";}
 async function ejRequestRecovery(){
  const address=email.value.trim(),button=document.getElementById("ejForgotButton");
  if(!address||!email.checkValidity()){loginMsg.textContent="Escribe primero el correo registrado de tu cuenta.";email.focus();return;}
@@ -332,15 +333,15 @@ async function ejRequestRecovery(){
 async function ejSaveRecovery(){
  const msg=document.getElementById("ejRecoveryMsg"),button=document.getElementById("ejSavePass"),p=document.getElementById("ejNewPass").value,c=document.getElementById("ejConfirmPass").value;
  if(!ejRecoveryActive||!ejRecoveryUser){msg.textContent="Solicita un nuevo enlace de recuperación.";return;}
- if(p.length<8||p!==c){msg.textContent="Usa al menos 8 caracteres y verifica que ambas contraseñas coincidan.";return;}
+ if(p.length<(ejTemporaryActive?12:8)||p!==c){msg.textContent="Usa al menos "+(ejTemporaryActive?12:8)+" caracteres y verifica que ambas contraseñas coincidan.";return;}
  button.disabled=true;msg.textContent="Guardando contraseña…";
  try{
  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
  if(sessionError||sessionData?.session?.user?.id!==ejRecoveryUser){msg.textContent="El enlace ya no es válido. Solicita otro.";return;}
- const {error}=await sb.auth.updateUser({password:p});
- if(error){msg.textContent="No pudimos cambiar la contraseña: "+error.message;return;}
+ const {error}=ejTemporaryActive?await sb.functions.invoke("ej-staff-access",{body:{action:"change",password:p}}):await sb.auth.updateUser({password:p});
+ if(error){msg.textContent="No pudimos cambiar la contraseña. Elige una contraseña segura diferente e inténtalo nuevamente.";return;}
  document.getElementById("ejNewPass").value="";document.getElementById("ejConfirmPass").value="";
- await sb.auth.signOut({scope:"local"});ejRecoveryActive=false;ejRecoveryUser=null;
+ await sb.auth.signOut({scope:"local"});ejRecoveryActive=false;ejRecoveryUser=null;ejTemporaryActive=false;
  document.getElementById("ejRecoveryPanel").style.display="none";login.style.display="grid";password.value="";
  loginMsg.textContent="Contraseña actualizada. Inicia sesión con ella.";
  }catch(_){msg.textContent="No se pudo conectar. Intenta nuevamente."}finally{button.disabled=false;}
@@ -356,6 +357,7 @@ async function enterApp(user){
  currentUser=user;
  const {data,error}=await sb.from("profiles").select("nombre,rol,activo,acceso_direccion").eq("id",user.id).single();
  if(error||!data||!data.activo){await sb.auth.signOut();loginMsg.textContent="Este usuario no tiene un perfil activo de EJ Inspiration.";return}
+ if(user.id==="8233a5de-13c5-4cfc-ac91-bc28e91e0eed"){const {data:verified,error:verifyError}=await sb.auth.getUser();if(verifyError||!verified.user){await sb.auth.signOut({scope:"local"});loginMsg.textContent="No se pudo verificar tu sesión. Inicia nuevamente.";return;}if(verified.user.app_metadata?.ej_temporary_password===true){ejShowRecovery({user:verified.user});return;}}
  currentProfile=data;login.style.display="none";app.style.display="grid";who.textContent=`${data.nombre} · ${ejOwner()?"Administradora":"Gestión operativa"}`;setupNav();show("Inicio");
 }
 async function signOut(){closeMobileMenu();await window.ejPushDeactivate?.(true);await sb.auth.signOut();currentUser=null;currentProfile=null;app.style.display="none";login.style.display="grid";password.value="";loginMsg.textContent=""}
@@ -363,8 +365,28 @@ async function show(m){
  if(ejPrivateModules.has(m)&&!ejOwner())return show("Inicio");
  title.textContent=m;const fin=ejOwner()&&ejFinanceRoutes.includes(m);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.route===(fin?"Finanzas":m)));ejFinanceToolbar(m,fin);
  content.innerHTML='<div class="panel">Cargando...</div>';
- if(m==="Inicio")return dashboard();if(m==="Clientes")return clients();if(m==="Proveedores")return suppliers();if(m==="Catálogo de productos")return catalog();if(m==="Inventario")return inventory();if(m==="Alertas de inventario")return ejInventoryAlerts();if(m==="Pedidos")return orders();if(m==="Cotizaciones")return quotations();if(m==="Cobros")return payments();if(m==="Compras y Gastos")return purchasesExpenses();if(m==="Caja y Bancos")return cashBanks();if(m==="Ajustes")return adjustments();if(m==="Calculadora de precios")return priceCalculator();if(m==="Cierres mensuales")return cierresMensuales();if(m==="Reportes")return reports();if(m==="Historial de actividad")return ejActivity();if(m==="Finanzas")return ejFinanceHub();if(m==="Conciliación de apertura")return ejOpening();
+ if(m==="Inicio")return dashboard();if(m==="Clientes")return clients();if(m==="Proveedores")return suppliers();if(m==="Catálogo de productos")return catalog();if(m==="Inventario")return inventory();if(m==="Alertas de inventario")return ejInventoryAlerts();if(m==="Pedidos")return orders();if(m==="Cotizaciones")return quotations();if(m==="Cobros")return payments();if(m==="Compras y Gastos")return purchasesExpenses();if(m==="Caja y Bancos")return cashBanks();if(m==="Ajustes")return adjustments();if(m==="Calculadora de precios")return priceCalculator();if(m==="Cierres mensuales")return cierresMensuales();if(m==="Reportes")return reports();if(m==="Historial de actividad")return ejActivity();if(m==="Gestión de usuarios")return ejUserManagement();if(m==="Finanzas")return ejFinanceHub();if(m==="Conciliación de apertura")return ejOpening();
  content.innerHTML=`<div class="panel"><h2>${m}</h2><p style="color:var(--muted)">Este módulo se conectará en la siguiente fase. La base online ya está preparada.</p></div>`;
+}
+function ejUserManagement(){
+ if(!ejOwner())return show("Inicio");
+ content.innerHTML=`<section class="panel"><h2>Acceso del equipo</h2><p style="color:var(--muted)">Restablece el acceso sin eliminar la cuenta ni modificar sus permisos.</p><div style="border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0"><h3 style="margin:0 0 8px">Ilianis · Gestión operativa</h3><p>ilianisr9@gmail.com</p><button type="button" class="btn" id="ejResetStaff" onclick="ejResetStaffAccess()">Generar contraseña temporal</button><div id="ejStaffResetResult" role="status" style="margin-top:12px"></div></div><p style="color:var(--muted)">Al restablecerla, la contraseña anterior dejará de funcionar. Comparte la temporal solo con Ilianis por un medio privado. Ella elegirá una nueva al entrar.</p></section>`;
+}
+async function ejResetStaffAccess(){
+ if(!ejOwner())return;
+ if(!confirm("¿Restablecer el acceso de Ilianis? Su contraseña anterior dejará de funcionar. No se modificarán sus pedidos ni permisos."))return;
+ const button=document.getElementById("ejResetStaff"),result=document.getElementById("ejStaffResetResult");
+ if(!button||!result)return;button.disabled=true;result.textContent="Generando contraseña temporal…";
+ try{
+ const {data,error}=await sb.functions.invoke("ej-staff-access",{body:{action:"reset"}});
+ if(error||!data?.temporary){result.textContent="No se pudo restablecer el acceso. Comprueba tu sesión o vuelve a intentarlo.";return;}
+ if(!result.isConnected||!ejOwner())return;
+ result.replaceChildren();
+ const p=document.createElement("p");p.textContent="Contraseña temporal generada. Cópiala ahora: no se mostrará al volver a esta pantalla.";result.append(p);
+ const field=document.createElement("input");field.type="text";field.readOnly=true;field.autocomplete="off";field.value=data.temporary;field.setAttribute("aria-label","Contraseña temporal");result.append(field);
+ const copy=document.createElement("button");copy.className="btn secondary";copy.type="button";copy.style.marginTop="10px";copy.textContent="Copiar contraseña";copy.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);copy.textContent="Copiada";}catch(_){field.focus();field.select();}};result.append(copy);
+ if(data.auditRecorded===false){const warning=document.createElement("p");warning.textContent="El cambio se realizó, pero no se pudo registrar la auditoría.";result.append(warning);}
+ }catch(_){result.textContent="No se pudo conectar con el servicio."}finally{button.disabled=false;}
 }
 function ejFinanceToolbar(route,enabled){
  const bar=document.getElementById('ejFinanceTabs');bar.hidden=!enabled;
