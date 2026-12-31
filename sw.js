@@ -22,9 +22,10 @@ function ejOrderNumber(title,body){
  const m=String(body||'').match(/^(EJ-\d{1,12})(?=\s|$)/);
  return m?m[1]:null;
 }
-function ejOrderURL(numero){
+function ejOrderURL(numero,invoice=false){
  const url=new URL(self.registration.scope);
  if(/^EJ-\d{1,12}$/.test(numero||''))url.searchParams.set('pedido',numero);
+ if(invoice)url.searchParams.set('facturas','1');
  return url.href;
 }
 self.addEventListener('push',e=>{
@@ -35,13 +36,14 @@ self.addEventListener('push',e=>{
 self.addEventListener('notificationclick',e=>{
  const n=e.notification;
  const numero=ejOrderNumber(n.title,n.body);
- const url=ejOrderURL(numero);
+ const invoice=n.title==='Factura pendiente de revisión';
+ const url=ejOrderURL(numero,invoice);
  n.close();
  e.waitUntil((async()=>{
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const target=windows.find(c=>c.url.startsWith(self.registration.scope));
   if(target){
-   if(!numero){await target.focus();return;}
+   if(!numero&&!invoice){await target.focus();return;}
    try{const opened=await target.navigate(url);if(opened){await opened.focus();return;}}catch{}
   }
   await self.clients.openWindow(url);
