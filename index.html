@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f0e9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EJ Gestión">
-<title>EJ Inspiration | Gestión V25.55</title>
+<title>EJ Inspiration | Gestión V25.56</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#34291f;--brown:#563827;--muted:#8b7b6c;--line:#e6d9c8;--cream:#eadfce;--bad:#f2d2d0;--warn:#f5e5ad;--ok:#dcebd7}
@@ -55,6 +55,10 @@ main{padding:26px 30px}.top{display:flex;justify-content:space-between;align-ite
 
 .ej-range{margin-bottom:12px}.ej-range-presets,.ej-range-dates{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.ej-range-dates{margin-top:14px}.ej-range-dates label{flex:1;min-width:120px}.ej-range label input{margin:5px 0 0}.ej-split-base{background:#242120;color:#fff;padding:15px;border-radius:12px;display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0}.ej-split-base b{color:#e3c998;font-size:22px}.ej-split-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.ej-split-person{padding:14px;border:1px solid var(--line);border-radius:12px}.ej-split-lines{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:12px;font-size:12px}.ej-cut-form{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px}.ej-cut-form summary{cursor:pointer;font-weight:700}.ej-cut-form input{margin:6px 0}.ej-split table td{white-space:normal}@media(max-width:600px){.ej-range-presets{display:grid;grid-template-columns:1fr 1fr}.ej-range-presets label{grid-column:1/-1}.ej-range-dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ej-range-dates label{min-width:0}.ej-range-dates button{grid-column:1/-1}.ej-split-grid{gap:8px}.ej-split-person{padding:10px}.ej-split-lines{grid-template-columns:1fr}.ej-split-base b{font-size:19px}}
 .vip-list{display:grid;gap:8px;max-height:420px;overflow:auto;margin-top:12px}.vip-client{display:flex;flex-direction:column;text-align:left;gap:5px;border:1px solid #ddd3c3;color:#24211e;border-radius:12px;background:#fffdf9;padding:12px;width:100%;font:inherit}.vip-client small{color:#716858}.vip-card{max-width:490px;margin:0 auto 16px;padding:24px;background:#191919;color:#f5f0e5;border:1px solid #b69c6e;border-radius:22px;text-align:center}.vip-card h2{color:#d4ba88;font-family:Georgia,serif}.vip-card small{color:#d4ba88}.vip-stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center;margin:20px 0}.vip-stamp{width:54px;height:54px;border:2px dashed #b69c6e;border-radius:50%;display:grid;place-items:center;color:#e4cca0;font:22px Georgia,serif}.vip-stamp.on{border-style:solid;background:#b69c6e;color:#191919}#vipDetails input,#vipDetails select,#vipSearch{width:100%;margin:8px 0;max-width:100%}#vipDetails .btn{margin:5px 0;white-space:normal}
+/* V25.56 · Pedidos */
+.ej-order-row,.ej-order-home-link{cursor:pointer}.ej-order-row:hover{background:#f1ebde}.ej-order-link{border:0;background:none;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;padding:8px 0;text-align:left}.ej-order-link span{color:var(--muted);padding-left:5px}.ej-order-detail,.ej-order-section,#ejOrderList{scroll-margin-top:84px}#ejOrderList.hidden,#orderForm.hidden,#ejOrderPay[hidden]{display:none!important}.ej-order-detail{max-width:900px;margin-inline:auto;overflow-wrap:anywhere}.ej-order-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ej-order-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 0}.ej-order-hero h2{margin:5px 0;font-size:clamp(21px,4vw,29px)}.ej-order-hero small,.ej-order-hero span:not(.badge),.ej-order-detail small{color:var(--muted);font-size:12px}.ej-order-totals{background:#242120;color:#fff;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px;border-radius:12px}.ej-order-totals small{color:#e4d9c8;display:block}.ej-order-totals strong{font-size:clamp(15px,4vw,22px);display:block;margin-top:6px;font-variant-numeric:tabular-nums}.ej-order-section{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;min-width:0}.ej-order-section h3{margin:0 0 8px}.ej-order-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ej-order-meta small,.ej-order-meta b{display:block}.ej-order-meta b{margin-top:4px}.ej-order-notes{margin-top:12px}.ej-order-notes p,.ej-order-item p{margin:4px 0;white-space:pre-wrap}.ej-order-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ej-order-item>div{min-width:0}.ej-order-item>b{white-space:nowrap}.ej-order-item small{display:block;margin-top:5px}.ej-order-section summary{cursor:pointer;font-weight:700}.ej-order-section[open] summary{margin-bottom:12px}
+@media(max-width:800px){#orderTable{min-width:0!important;width:100%;display:block}#orderTable thead{display:none}#orderTable tbody{display:grid;gap:10px}#orderTable tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}#orderTable td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}#orderTable td:nth-child(1){grid-column:1/-1}#orderTable td:nth-child(3){grid-column:1/-1;grid-row:2;font-size:16px;font-weight:700}#orderTable td:nth-child(2){grid-column:1}#orderTable td:nth-child(4){grid-column:2}#orderTable td:nth-child(5){grid-column:1/-1}#orderTable td:nth-child(2)::before,#orderTable td:nth-child(4)::before,#orderTable td:nth-child(6)::before,#orderTable td:nth-child(7)::before{display:block;color:var(--muted);font-size:10px;font-weight:700}#orderTable td:nth-child(2)::before{content:"Fecha"}#orderTable td:nth-child(4)::before{content:"Entrega"}#orderTable td:nth-child(6)::before{content:"Total"}#orderTable td:nth-child(7)::before{content:"Saldo"}#orderTable .ej-order-link{font-size:15px;padding:0;min-height:24px}.ej-order-detail #editLines .v12line>div:first-child{grid-template-columns:1fr 1fr!important}.ej-order-detail #editLines .v12line>div:first-child>div:first-child,.ej-order-detail #editLines .v12line>div:first-child>div:nth-child(4){grid-column:1/-1}.ej-order-totals{padding:12px 9px;gap:6px}.ej-order-section{padding:12px}.ej-order-detail .grid{grid-template-columns:minmax(0,1fr)}.ej-order-detail input,.ej-order-detail select{min-width:0;width:100%}}
+.ej-split-detail{margin:12px 0;border-top:1px solid var(--line);padding-top:12px}.ej-split-detail summary{cursor:pointer;font-weight:700}.ej-split-detail[open] summary{margin-bottom:10px}.ej-split-base{flex-direction:column;align-items:flex-start}.ej-split-base b{font-size:29px}.ej-split-person .ej-home-number{font-size:clamp(16px,4vw,26px)}.ej-split-warning{font-size:12px;color:#79572d;margin:8px 0}.ej-split-detail table{min-width:0!important}.ej-split-detail td{white-space:normal}
 </style>
 <link rel="manifest" href="./manifest.webmanifest?v=est2014">
 <link rel="icon" type="image/png" href="./icons/ej-est2014-192.png">
@@ -366,7 +370,7 @@ async function ejOpenNotificationOrder(numero){
  const form=document.getElementById("orderForm");
  if(matches.length===1&&form){
   await viewOrder(matches[0].id);
-  form.scrollIntoView({block:"start",behavior:"instant"});
+  
  }else{
   const notice=document.createElement("div");notice.className="panel";notice.setAttribute("role","status");
   notice.textContent="No se pudo abrir "+numero+". Verifica tu acceso o busca el pedido en la lista.";
@@ -452,37 +456,83 @@ function ejInPeriod(date,p=ejSelectedPeriod()){return !!date&&date>=p.start&&dat
 function ejCents(n){return Math.round((Number(n)+Number.EPSILON)*100)/100}
 function ejSplit(cobrado,facturas,comisiones,paidS=0,paidI=0){const net=ejCents(cobrado-facturas-comisiones),base=Math.max(0,net),s=ejCents(base*.6),i=ejCents(base-s);return {net,s,i,paidS:ejCents(paidS),paidI:ejCents(paidI),balanceS:ejCents(s-paidS),balanceI:ejCents(i-paidI)}}
 async function ejHomeRead(create){const rows=[];for(let offset=0;;offset+=500){const r=await create().order('id',{ascending:true}).range(offset,offset+499);if(r.error)throw r.error;rows.push(...(r.data||[]));if((r.data||[]).length<500)return rows}}
+function ejOpenRanges(p,excluded){
+ let ranges=[{start:p.start,end:p.end}];
+ for(const x of excluded){ranges=ranges.flatMap(r=>{if(x.end<r.start||x.start>r.end)return [r];let out=[];if(x.start>r.start)out.push({start:r.start,end:ejDateShift(x.start,-1)});if(x.end<r.end)out.push({start:ejDateShift(x.end,1),end:r.end});return out})}
+ return ranges;
+}
+function ejSettlementCalc(p,co,ex,cuts,closed){
+ const history=c=>String(c.nota||'').startsWith('CORTE HISTÓRICO CONFIRMADO.');
+ const approved=closed.filter(c=>c.estado==='Aprobado');
+ const blockedMonths=approved.map(c=>({start:c.periodo+'-01',end:ejMonthEnd(c.periodo)}));
+ const historical=cuts.filter(history),partial=cuts.filter(c=>!history(c)&&(c.desde<p.start||c.hasta>p.end));
+ const excluded=[...blockedMonths,...historical.map(c=>({start:c.desde,end:c.hasta})),...partial.map(c=>({start:c.desde,end:c.hasta}))];
+ const ranges=ejOpenRanges(p,excluded),inRanges=(date,rs)=>rs.some(r=>date>=r.start&&date<=r.end);
+ const eligibleCuts=cuts.filter(c=>!history(c)&&ranges.some(r=>c.desde>=r.start&&c.hasta<=r.end));
+ const totals=rs=>{
+  const payments=co.filter(x=>inRanges(x.fecha,rs)),expenses=ex.filter(x=>inRanges(x.fecha,rs));
+  const collected=ejCents(payments.reduce((n,x)=>n+Number(x.monto||0),0)),totalExpenses=ejCents(expenses.reduce((n,x)=>n+Number(x.total||0),0)),fees=ejCents(payments.reduce((n,x)=>n+bankFee(x.metodo_pago,Number(x.monto||0)),0));
+  return {collected,totalExpenses,fees,pending:ejCents(expenses.filter(x=>x.pago_pendiente).reduce((n,x)=>n+Number(x.total||0),0)),reimb:ejCents(expenses.filter(x=>x.origen_fondos==='propietaria'&&!x.pago_pendiente).reduce((n,x)=>n+Number(x.total||0),0))};
+ };
+ const t=totals(ranges);
+ const split=ejSplit(t.collected,t.totalExpenses,t.fees,eligibleCuts.reduce((n,c)=>n+Number(c.pagado_stephany||0),0),eligibleCuts.reduce((n,c)=>n+Number(c.pagado_ilianis||0),0));
+ // Only register a contiguous, previously unregistered period; DB forbids overlaps.
+ const open=ejOpenRanges(p,[...excluded,...cuts.map(c=>({start:c.desde,end:c.hasta})),...closed.map(c=>({start:c.periodo+'-01',end:ejMonthEnd(c.periodo)}))]);
+ let registration=null;
+ if(open.length===1&&ranges.length&&split.balanceS>=0&&split.balanceI>=0){
+  const o=totals(open),s=ejSplit(o.collected,o.totalExpenses,o.fees);
+  // Do not suggest more than either person's remaining calculated balance.
+  if(s.net>0&&s.s<=split.balanceS&&s.i<=split.balanceI)registration={...open[0],s:s.s,i:s.i};
+ }
+ return {...split,...t,p,ranges,registration,cuts,excluded,partial:partial.length>0,historical:historical.length>0,closedPeriods:approved};
+}
 async function ejSettlement(p){
  if(!ejOwner())return null;
  const [co,ex,cuts,closed]=await Promise.all([
- ejHomeRead(()=>sb.from('cobros').select('id,monto,metodo_pago').gte('fecha',p.start).lte('fecha',p.end)),
- ejHomeRead(()=>sb.from('compras_gastos').select('id,total,pago_pendiente,origen_fondos').gte('fecha',p.start).lte('fecha',p.end)),
+ ejHomeRead(()=>sb.from('cobros').select('id,fecha,monto,metodo_pago').gte('fecha',p.start).lte('fecha',p.end)),
+ ejHomeRead(()=>sb.from('compras_gastos').select('id,fecha,total,pago_pendiente,origen_fondos').gte('fecha',p.start).lte('fecha',p.end)),
  ejHomeRead(()=>sb.from('ej_cortes_repartidos').select('id,desde,hasta,pagado_stephany,pagado_ilianis,fecha_pago,nota').lte('desde',p.end).gte('hasta',p.start)),
  sb.from('cierres_mensuales').select('periodo,estado').gte('periodo',p.start.slice(0,7)).lte('periodo',p.end.slice(0,7)).then(r=>{if(r.error)throw r.error;return r.data||[]})
  ]);
- const collected=ejCents(co.reduce((n,x)=>n+Number(x.monto||0),0)),totalExpenses=ejCents(ex.reduce((n,x)=>n+Number(x.total||0),0)),fees=ejCents(co.reduce((n,x)=>n+bankFee(x.metodo_pago,Number(x.monto||0)),0));
- const pending=ejCents(ex.filter(x=>x.pago_pendiente).reduce((n,x)=>n+Number(x.total||0),0)),reimb=ejCents(ex.filter(x=>x.origen_fondos==='propietaria'&&!x.pago_pendiente).reduce((n,x)=>n+Number(x.total||0),0));
- const historical=cuts.some(x=>String(x.nota||'').startsWith('CORTE HISTÓRICO CONFIRMADO.')),partial=cuts.some(x=>x.desde<p.start||x.hasta>p.end),closedPeriods=closed.filter(x=>x.estado==='Aprobado'),contained=cuts.filter(x=>x.desde>=p.start&&x.hasta<=p.end);
- return {...ejSplit(collected,totalExpenses,fees,contained.reduce((n,x)=>n+Number(x.pagado_stephany||0),0),contained.reduce((n,x)=>n+Number(x.pagado_ilianis||0),0)),collected,totalExpenses,fees,pending,reimb,partial,historical,closedPeriods,cuts,p};
+ return ejSettlementCalc(p,co,ex,cuts,closed);
 }
-function ejSettlementHTML(r){if(!ejOwner())return '';if(!r)return '<section class="panel"><h2>Reparto de utilidades</h2><p>No disponible. Reintenta antes de repartir.</p></section>';
- const blocked=r.partial||r.historical||r.closedPeriods.length,fmt=n=>money(n),row=(name,value)=>`<tr><td>${name}</td><td style="text-align:right"><b>${fmt(value)}</b></td></tr>`;
- const person=(name,pct,share,paid,balance)=>`<div class="ej-split-person"><div class="ej-home-metric-label">${name} · ${pct}%</div><div class="ej-home-number">${fmt(Math.max(0,balance))}</div><small>Por entregar estimado</small><div class="ej-split-lines"><span>Corresponde</span><b>${fmt(share)}</b><span>Repartido registrado</span><b>${fmt(paid)}</b>${balance<0?`<span>Exceso registrado</span><b>${fmt(-balance)}</b>`:''}</div></div>`;
- return `<section class="panel ej-split"><h2>Reparto de utilidades</h2><div class="ej-home-note">Solo dirección · ${esc(r.p.start)} al ${esc(r.p.end)}</div><div class="ej-split-base"><span>Disponible estimado antes de entregas</span><b>${blocked?'Por conciliar':fmt(Math.max(0,r.net))}</b></div><div style="overflow:auto"><table><tbody>${row('Cobros recibidos durante el período',r.collected)}${row('− Facturas y compras registradas',r.totalExpenses)}${row('− Comisiones estimadas de cobro',r.fees)}${row('Resultado de caja del período',r.net)}</tbody></table></div><p class="ej-home-note">Incluye ${fmt(r.pending)} en facturas actualmente pendientes de pago y ${fmt(r.reimb)} pagados con dinero personal de Stephany, descontados una vez. Los reembolsos se concilian aparte. No es un saldo bancario.</p>${blocked?`<p><b>Por conciliar:</b> ${r.historical?'Este rango incluye un corte histórico con entregas confirmadas; no se recalcula un saldo a repartir sobre esas fechas. Selecciona un período posterior al corte. ':''}${r.partial?'el rango corta un reparto registrado. Elige sus fechas completas o un período posterior. ':''}${r.closedPeriods.length?'Incluye cierre aprobado ('+r.closedPeriods.map(x=>esc(x.periodo)).join(', ')+'); consulta Liquidaciones.':''}</p>`:`<div class="ej-split-grid">${person('Stephany',60,r.s,r.paidS,r.balanceS)}${person('Ilianis',40,r.i,r.paidI,r.balanceI)}</div>`}${r.cuts.length?`<details><summary>Repartos registrados (${r.cuts.length})</summary>${r.cuts.map(x=>`<div class="ej-home-listrow"><div class="ej-home-row-main"><b>${esc(x.desde)} – ${esc(x.hasta)}</b><span>${esc(x.fecha_pago)} · ${esc(x.nota)}</span></div><div class="ej-home-row-side"><span>Stephany ${fmt(x.pagado_stephany)}</span><span>Ilianis ${fmt(x.pagado_ilianis)}</span></div></div>`).join('')}</details>`:'<p class="ej-home-note">No hay repartos registrados en este rango. Si ya hubo uno, regístralo antes de usar el saldo.</p>'}${!blocked&&!r.cuts.length?`<details class="ej-cut-form"><summary>Registrar reparto ya realizado</summary><p class="ej-home-note">Solo dinero efectivamente entregado. Selecciona el período exacto al que corresponde el reparto.</p><div class="ej-range-dates"><label>Stephany, entregado<input id="ejCutS" type="number" min="0" step=".01" value="0"></label><label>Ilianis, entregado<input id="ejCutI" type="number" min="0" step=".01" value="0"></label><label>Fecha real de entrega<input id="ejCutDate" type="date" min="${r.p.end}" max="${ejPanamaToday()}" value="${ejPanamaToday()}"></label></div><label>Nota / referencia<input id="ejCutNote" placeholder="Reparto anterior confirmado"></label><button class="btn" id="ejCutSave" onclick="ejSaveCut('${r.p.start}','${r.p.end}')">Guardar reparto realizado</button></details>`:''}<p class="ej-home-note">Resultado de caja: resta todas las compras, incluso inventario, y comisiones estimadas. No resta de nuevo el costo histórico. La rentabilidad de ventas es un cálculo separado.</p></section>`;
+function ejSettlementHTML(r){
+ if(!ejOwner())return '';
+ if(!r)return '<section class="panel"><h2>Reparto de utilidades</h2><p>No disponible. Reintenta antes de repartir.</p></section>';
+ const fmt=money,person=(name,pct,bal)=>`<div class="ej-split-person"><div class="ej-home-metric-label">${name} · ${pct}%</div><div class="ej-home-number">${fmt(Math.max(0,bal))}</div><small>${bal<0?'Exceso entregado: '+fmt(-bal):'Por recibir'}</small></div>`;
+ const total=ejCents(Math.max(0,r.net-r.paidS-r.paidI));
+ const row=(name,val)=>`<tr><td>${name}</td><td style="text-align:right"><b>${fmt(val)}</b></td></tr>`;
+ const dates=r.ranges.map(x=>ejDateLabel(x.start)+' – '+ejDateLabel(x.end)).join(' · ');
+ const reg=r.registration;
+ const history=r.cuts.map(x=>`<div class="ej-order-section"><b>${ejDateLabel(x.desde)} – ${ejDateLabel(x.hasta)}</b><div class="ej-home-note">Registro: ${ejDateLabel(x.fecha_pago)}</div><p>Stephany <b>${fmt(x.pagado_stephany)}</b> · Ilianis <b>${fmt(x.pagado_ilianis)}</b></p><details><summary>Nota</summary><p>${esc(x.nota)}</p></details></div>`).join('')||'<p>No hay repartos registrados en las fechas seleccionadas.</p>';
+ return `<section class="panel ej-split"><h2>Reparto de utilidades</h2><p class="ej-home-note">${dates?'Calculado: '+dates:'Sin días abiertos para calcular'}</p>
+ ${r.ranges.length?`<div class="ej-split-base"><span>Saldo estimado por repartir</span><b>${fmt(total)}</b></div><div class="ej-split-grid">${person('Stephany',60,r.balanceS)}${person('Ilianis',40,r.balanceI)}</div>`:'<p class="ej-home-note">Este período ya está registrado o cerrado. Consulta el historial.</p>'}
+ ${r.historical?'<p class="ej-split-warning">Corte anterior excluido. Saldos históricos aún por conciliar; confirma disponibilidad de dinero antes de repartir.</p>':''}${r.partial?'<p class="ej-split-warning">Un reparto anterior cruza las fechas elegidas; se excluyó. Consulta su período completo.</p>':''}${r.closedPeriods.length?'<p class="ej-home-note">Meses aprobados excluidos.</p>':''}${r.net<0?`<p class="ej-split-warning">Déficit del período: ${fmt(-r.net)}.</p>`:''}${r.balanceS<0||r.balanceI<0?'<p class="ej-split-warning">Hay un exceso entregado a una de las partes. Conciliar antes de repartir.</p>':''}
+ ${reg?`<details class="ej-cut-form"><summary>Registrar reparto</summary><p class="ej-home-note">${ejDateLabel(reg.start)} – ${ejDateLabel(reg.end)}. Confirma solamente dinero ya entregado. El registro no realiza transferencias.</p><div class="ej-range-dates"><label>Stephany<input id="ejCutS" type="number" min="0" step=".01" value="${reg.s.toFixed(2)}"></label><label>Ilianis<input id="ejCutI" type="number" min="0" step=".01" value="${reg.i.toFixed(2)}"></label><label>Fecha de entrega<input id="ejCutDate" type="date" min="${reg.end}" max="${ejPanamaToday()}" value="${ejPanamaToday()}"></label></div><label>Nota / referencia<input id="ejCutNote" value="Reparto confirmado"></label><button class="btn" id="ejCutSave" onclick="ejSaveCut('${reg.start}','${reg.end}')">Guardar reparto</button></details>`:r.ranges.length&&total>0?'<p class="ej-home-note">Para registrar otro reparto, selecciona un período nuevo sin repartos previos.</p>':''}
+ <details class="ej-split-detail"><summary>Historial de repartos (${r.cuts.length})</summary>${history}</details>
+ <details class="ej-split-detail"><summary>Ver detalle del cálculo</summary><table><tbody>${row('Cobros del período calculado',r.collected)}${row('− Compras y gastos (incluye pendientes)',r.totalExpenses)}${row('− Comisiones estimadas',r.fees)}${row('Resultado de caja',r.net)}${row('Pagado a Stephany en períodos incluidos',r.paidS)}${row('Pagado a Ilianis en períodos incluidos',r.paidI)}</tbody></table><p class="ej-home-note">Incluye ${fmt(r.pending)} de facturas pendientes y ${fmt(r.reimb)} de gastos pagados personalmente por Stephany, descontados una sola vez. No es saldo bancario. Conciliación de saldos anteriores, reservas y reintegros por separado.</p></details></section>`;
 }
 async function ejSaveCut(start,end){
- if(!ejOwner())return;const p=ejSelectedPeriod();if(p.start!==start||p.end!==end)return alert('El período cambió.');
- const s=Number(document.getElementById('ejCutS').value),i=Number(document.getElementById('ejCutI').value),date=document.getElementById('ejCutDate').value,note=document.getElementById('ejCutNote').value.trim(),btn=document.getElementById('ejCutSave');
+ if(!ejOwner())return;
+ const p=ejSelectedPeriod(),btn=document.getElementById('ejCutSave');if(!btn||btn.disabled)return;
+ const s=Number(document.getElementById('ejCutS').value),i=Number(document.getElementById('ejCutI').value),date=document.getElementById('ejCutDate').value,note=document.getElementById('ejCutNote').value.trim();
  if(!Number.isFinite(s)||!Number.isFinite(i)||s<0||i<0||ejCents(s+i)<=0||!note||!date||date<end||date>ejPanamaToday())return alert('Completa los importes, la fecha real y la nota.');
- if(!confirm('Registrar reparto ya entregado del '+start+' al '+end+' · Stephany '+money(s)+' · Ilianis '+money(i)+'? No se ejecuta ningún pago. No se puede duplicar ni editar desde esta pantalla.'))return;
- btn.disabled=true;try{const {error}=await sb.from('ej_cortes_repartidos').insert({desde:start,hasta:end,pagado_stephany:ejCents(s),pagado_ilianis:ejCents(i),fecha_pago:date,nota:note,registrado_por:currentUser.id});if(error)return alert('No se guardó: revisa si hay un reparto o cierre en esas fechas. '+error.message);alert('Reparto registrado.');show(title.textContent)}finally{btn.disabled=false}
+ btn.disabled=true;
+ try{
+  const latest=await ejSettlement(p),reg=latest?.registration,now=ejSelectedPeriod();
+  if(!ejOwner()||!btn.isConnected||now.start!==p.start||now.end!==p.end||!reg||reg.start!==start||reg.end!==end)return alert('El cálculo cambió. Actualiza la pantalla.');
+  if(ejCents(s)!==reg.s||ejCents(i)!==reg.i)return alert('Para evitar duplicar repartos, registra el reparto completo del período calculado. Si el dinero entregado fue diferente, concílialo antes de registrarlo.');
+  if(!confirm('¿Confirmas que ya entregaste '+money(s)+' a Stephany y '+money(i)+' a Ilianis? No se ejecuta ningún pago.'))return;
+  const {error}=await sb.from('ej_cortes_repartidos').insert({desde:start,hasta:end,pagado_stephany:ejCents(s),pagado_ilianis:ejCents(i),fecha_pago:date,nota:note,registrado_por:currentUser.id});
+  if(error)return alert('No se guardó: '+error.message);alert('Reparto registrado.');show(title.textContent);
+ }catch(e){alert('No se pudo verificar el reparto: '+(e.message||'Error de conexión'))}finally{btn.disabled=false}
 }
 function ejHomeMoney(n){return money(n)}
 async function dashboard(){
  const token=++ejHomeRequest,today=ejPanamaToday(),current=today.slice(0,7),p=ejPeriod(ejHomeMode,ejHomeMonth,today),next7=ejDateShift(today,7);ejHomeMonth=p.month;
  const label=ejHomeMode==='today'?'Hoy':new Intl.DateTimeFormat('es-PA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(p.month+'-15T12:00:00Z'));
  const active=()=>token===ejHomeRequest&&document.getElementById('title')?.textContent==='Inicio';
- const toolbar=ejRangeControls(p); const quick=`<section class="ej-home-quick"><h2>Accesos rápidos</h2><div class="ej-home-actions"><button class="btn" onclick="show('Pedidos')">+ Nuevo pedido</button><button class="btn alt" onclick="show('Cotizaciones')">+ Cotización</button><button class="btn alt" onclick="show('Cobros')">Registrar cobro</button><button class="btn alt" onclick="show('Compras y Gastos')">Registrar gasto</button></div></section>`;
+ const toolbar=ejRangeControls(p); const quick=`<section class="ej-home-quick"><h2>Accesos rápidos</h2><div class="ej-home-actions"><button class="btn" onclick="show('Pedidos').then(()=>{if(title.textContent==='Pedidos'&&document.getElementById('orderForm'))newOrder()})">+ Nuevo pedido</button><button class="btn alt" onclick="show('Cotizaciones')">+ Cotización</button><button class="btn alt" onclick="show('Cobros')">Registrar cobro</button><button class="btn alt" onclick="show('Compras y Gastos')">Registrar gasto</button></div></section>`;
  content.innerHTML=`<div class="ej-home">${toolbar}<div class="panel">Cargando resumen…</div></div>`;
  try{
  const [orders,collections,expenses,profitResult,pending,settlement]=await Promise.all([
@@ -500,7 +550,7 @@ async function dashboard(){
  const sortDate=(a,b)=>(a.fecha_entrega||'').localeCompare(b.fecha_entrega||''),upcoming=pending.filter(x=>x.fecha_entrega&&x.fecha_entrega>=today&&x.fecha_entrega<=next7).sort(sortDate),overdue=pending.filter(x=>x.fecha_entrega&&x.fecha_entrega<today).sort(sortDate);
  const metric=(name,value,note='')=>`<div class="ej-home-metric"><div class="ej-home-metric-label">${name}</div><div class="ej-home-number">${value}</div>${note?`<div class="ej-home-note">${note}</div>`:''}</div>`;
  const statusBadge=s=>`<span class="badge ${s==='Pendiente'?'low':''}">${esc(s)}</span>`;
- const deliveryRows=rows=>rows.slice(0,8).map(o=>`<div class="ej-home-listrow"><div class="ej-home-row-main"><strong>${esc(o.numero)}</strong><span>${esc(o.clientes?.nombre||'—')}</span></div><div class="ej-home-row-side"><strong>${esc(o.fecha_entrega)}</strong>${statusBadge(o.estado)}${deliveryAlert(o.fecha_entrega,o.estado)}</div></div>`).join('');
+ const deliveryRows=rows=>rows.slice(0,8).map(o=>`<div class="ej-home-listrow ej-order-home-link" role="button" tabindex="0" onclick="ejOrderFromHome('${o.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ejOrderFromHome('${o.id}')}"><div class="ej-home-row-main"><strong>${esc(o.numero)}</strong><span>${esc(o.clientes?.nombre||'—')}</span></div><div class="ej-home-row-side"><strong>${esc(o.fecha_entrega)}</strong>${statusBadge(o.estado)}${deliveryAlert(o.fecha_entrega,o.estado)}</div></div>`).join('');
  const limitNote=rows=>rows.length>8?`<div class="ej-home-note">Mostrando 8 de ${rows.length}. Ver todos en el módulo.</div>`:'';
  content.innerHTML=`<div class="ej-home">${toolbar}
  <section class="ej-home-metrics ${ejOwner()?"":"ej-home-staff-metrics"}">${metric(ejHomeMode==='today'?'Ventas de hoy':ejHomeMode==='custom'?'Ventas del período':'Ventas del mes',ejHomeMoney(sales))}${metric('Cobrado',ejHomeMoney(collected),'Por fecha de cobro')}${metric('Por cobrar',ejHomeMoney(receivable),'Ventas del período, al cierre')}${ejOwner()?metric('Utilidad estimada',profit===null?'No disponible':ejHomeMoney(profit)):''}${metric('Gastos operativos',ejHomeMoney(oper))}</section>
@@ -816,19 +866,20 @@ async function orders(){
  let rows=(ordersData||[]).filter(o=>o.numero!=='EJ-0030'&&(ejInPeriod(o.fecha)||['Pendiente','En producción','Listo'].includes(o.estado)||(o.estado==='Entregado'&&Number(o.total)-(o.cobros||[]).reduce((n,c)=>n+Number(c.monto||0),0)>0.005))).map(o=>{
    let paid=(o.cobros||[]).reduce((s,c)=>s+Number(c.monto),0),bal=Math.max(Number(o.total)-paid,0);
    const deliveredUnpaid=o.estado==='Entregado' && bal>0.005;
-   return `<tr ${deliveredUnpaid?'style="background:#fff3d9;border-left:4px solid #d99a37"':''} data-search="${esc([o.numero,o.fecha,o.telefono,o.instagram,o.clientes?.nombre,o.fecha_entrega,o.estado].join(' '))}"><td>${esc(o.numero)}</td><td>${esc(o.fecha)}</td><td>${esc(o.clientes?.nombre||"—")}</td><td>${esc(o.fecha_entrega||"—")}<br>${deliveryAlert(o.fecha_entrega,o.estado)}</td><td>${esc(o.estado)}${deliveredUnpaid?`<div style="margin-top:5px"><span style="display:inline-block;background:#f6d99b;color:#65420e;padding:5px 9px;border-radius:9px;font-weight:700;font-size:12px">Entregado · saldo pendiente</span></div>`:""}</td><td>${money(o.total)}</td><td>${deliveredUnpaid?`<b style="color:#92580b">${money(bal)}</b>`:money(bal)}</td><td><button class="btn alt" onclick="viewOrder('${o.id}')">Ver / Editar</button></td></tr>`
+   return `<tr class="ej-order-row" onclick="viewOrder('${o.id}')" ${deliveredUnpaid?'style="background:#fff3d9;border-left:4px solid #d99a37"':''} data-search="${esc([o.numero,o.fecha,o.telefono,o.instagram,o.clientes?.nombre,o.fecha_entrega,o.estado].join(' '))}"><td><button class="ej-order-link" onclick="event.stopPropagation();viewOrder('${o.id}')">${esc(o.numero)} <span aria-hidden="true">›</span></button></td><td>${ejDateLabel(o.fecha)}</td><td>${esc(o.clientes?.nombre||"—")}</td><td>${ejDateLabel(o.fecha_entrega)}<br>${deliveryAlert(o.fecha_entrega,o.estado)}</td><td>${esc(o.estado)}${deliveredUnpaid?`<div style="margin-top:5px"><span style="display:inline-block;background:#f6d99b;color:#65420e;padding:5px 9px;border-radius:9px;font-weight:700;font-size:12px">Entregado · saldo pendiente</span></div>`:""}</td><td>${money(o.total)}</td><td>${deliveredUnpaid?`<b style="color:#92580b">${money(bal)}</b>`:money(bal)}</td></tr>`
  }).join("");
- content.innerHTML=`${ejRangeControls()}<div class="panel"><div class="head"><h2>Pedidos del período y pendientes históricos</h2><button class="btn" onclick="newOrder()">+ Nuevo pedido</button></div>
+ content.innerHTML=`<div id="ejOrderList">${ejRangeControls()}<div class="panel"><div class="head"><h2>Pedidos</h2><button class="btn" onclick="newOrder()">+ Nuevo pedido</button></div>
  <div style="margin:8px 0 14px;padding:10px 13px;border-radius:10px;background:#fff3d9;color:#65420e;font-size:13px">🟡 <b>Entregados con saldo pendiente:</b> ${(ordersData||[]).filter(o=>o.estado==='Entregado'&&Number(o.total)-(o.cobros||[]).reduce((n,c)=>n+Number(c.monto||0),0)>0.005).length} pedido(s). Los pedidos resaltados ya se entregaron, pero aún falta cobrar.</div>
- ${searchBox('orderSearch','orderTable','Buscar por pedido, cliente, celular o fecha...')}<div id="orderForm" class="hidden"></div>
- <div style="overflow:auto"><table id="orderTable"><thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Estado</th><th>Total</th><th>Saldo</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+ ${searchBox('orderSearch','orderTable','Buscar por pedido, cliente, celular o fecha...')}
+ <div style="overflow:auto"><table id="orderTable"><thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Estado</th><th>Total</th><th>Saldo</th></tr></thead><tbody>${rows||'<tr><td colspan="7">Sin pedidos.</td></tr>'}</tbody></table></div></div></div><section id="orderForm" class="panel hidden ej-order-detail"></section>`;
 }
 function newOrder(){
+ if(!ejOrderPanel())return;
  orderLines=[];
  let clients=(window._clients||[]).map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join("");
  let products=(window._catalog||[]).filter(p=>ejInventoryForCollection(p.id)||!p.controla_inventario||Number(p.productos?.existencia)>0).map(p=>`<option value="${p.id}">${esc(p.codigo||"")} · ${esc(p.nombre)}${ejInventoryForCollection(p.id)?' · seleccionar talla y color':p.controla_inventario?` · stock ${p.productos?.existencia??0}`:' · servicio'}</option>`).join("");
  orderForm.classList.remove("hidden");
- orderForm.innerHTML=`<div class="grid">
+ orderForm.innerHTML=`<div class="ej-order-actions"><button class="btn alt" onclick="if(confirm('¿Salir sin guardar el pedido?'))ejOrderBack()">← Pedidos</button><h2>Nuevo pedido</h2></div><div class="grid">
  <div><label>Fecha del pedido</label><input id="odate" type="date" value="${todayISO()}"><small>Indica la fecha real en que el cliente realizó el pedido.</small></div><div><label>Cliente / Razón social <span style="font-weight:400;color:var(--muted)">(existente o nuevo)</span></label><input id="oname" list="oClientList" placeholder="Escribe el nombre o selecciona un cliente" oninput="fillClient()" autocomplete="off"><datalist id="oClientList">${(window._clients||[]).map(c=>`<option value="${esc(c.nombre)}"></option>`).join("")}</datalist><input id="oclient" type="hidden"></div>
  <div><label>Fecha de entrega</label><input id="odelivery" type="date"></div>
  <div><label>Cédula / RUC</label><input id="oruc"></div><div><label>Teléfono</label><input id="ophone"></div><div><label>Instagram</label><input id="oig"></div>
@@ -847,7 +898,7 @@ function newOrder(){
  <div><label>Referencia del pago</label><input id="oref"></div><div><label>Observaciones</label><input id="onotes"></div></div>
  <button class="btn" onclick="saveOrder()">Guardar pedido</button><div class="msg" id="orderMsg"></div>
  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`;
- renderLines();
+ renderLines();ejOrderScroll();
 }
 function fillClient(){
  let c=(window._clients||[]).find(x=>normClient(x.nombre)===normClient(oname.value));
@@ -969,14 +1020,14 @@ async function ejVipSaveDelivery(){let o=ejVipOrders.find(x=>x.id===document.get
 async function ejVipRedeem(){let o=ejVipOrders.find(x=>x.id===document.getElementById('vipOrder').value);if(!o)return;if(!confirm('¿Registrar un bono de $10 en '+o.numero+'? Confirma que ya fue descontado de los productos.'))return;let r=await sb.rpc('ej_vip_redeem',{p_pedido:o.id});if(r.error)return alert(r.error.message);alert('Canje registrado.');await ejVipRefresh()}
 async function ejVipIssue(){let c=ejVipSelected;if(!c)return;if(!confirm('¿Generar enlace privado para '+c.nombre+'? Si tenía un enlace anterior, dejará de funcionar.'))return;let token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');let r=await sb.rpc('ej_vip_issue',{p_cliente:c.id,p_token:token});if(r.error)return alert(r.error.message);if(ejVipSelected?.id!==c.id)return;let link='https://stephanypitano.com/ej-inspiration/vip/#t='+token;let box=document.getElementById('vipLink');box.replaceChildren();let inp=document.createElement('input');inp.readOnly=true;inp.value=link;inp.setAttribute('aria-label','Enlace privado');box.append(inp);let btn=document.createElement('button');btn.className='btn alt';btn.textContent='Copiar enlace';btn.onclick=async()=>{try{await navigator.clipboard.writeText(link);btn.textContent='Copiado'}catch(e){inp.select();alert('Copia el enlace seleccionado.')}};box.append(btn);let phone=String(c.telefono||'').replace(/\D/g,'');if(phone.length===8)phone='507'+phone;if(/^507\d{8}$/.test(phone)){let wa=document.createElement('a');wa.className='btn';wa.style.display='inline-block';wa.style.marginLeft='8px';wa.href='https://wa.me/'+phone+'?text='+encodeURIComponent('Hola '+c.nombre+', esta es tu tarjeta privada de EJ VIP Club. Consulta tus sellos y recompensas aquí: '+link+'. No compartas tu enlace.');wa.target='_blank';wa.rel='noopener noreferrer';wa.textContent='Compartir por WhatsApp';box.append(wa)}}
 
-async function viewOrder(id){
+async function editOrder(id){
  const o=(window._orders||[]).find(x=>x.id===id); if(!o)return;
  let paid=(o.cobros||[]).reduce((s,c)=>s+Number(c.monto),0),bal=Math.max(Number(o.total)-paid,0);
  let clients=(window._clients||[]).map(c=>`<option value="${c.id}" ${c.id===o.cliente_id?"selected":""}>${esc(c.nombre)}</option>`).join("");
  let details=(o.pedido_detalles||[]).map(d=>`<tr><td>${esc(d.descripcion)}</td><td>${d.cantidad}</td><td>${money(d.precio_unitario)}</td><td>${esc(d.personalizacion||"—")}</td><td>${money(d.total)}</td></tr>`).join("");
  let pays=(o.cobros||[]).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).map(c=>`<tr><td>${esc(c.fecha)}</td><td>${money(c.monto)}</td><td>${esc(c.metodo_pago)}</td><td>${esc(c.referencia||"—")}</td><td>${esc(c.observacion||"—")}</td></tr>`).join("");
- orderForm.classList.remove("hidden");
- orderForm.innerHTML=`<div class="head"><h2>${esc(o.numero)}</h2><span class="badge">${bal<=0?"Pagado":"Saldo "+money(bal)}</span></div>
+ if(!ejOrderPanel())return;
+ orderForm.innerHTML=`<div class="ej-order-actions"><button class="btn alt" onclick="if(confirm('¿Volver sin guardar los cambios pendientes?'))viewOrder('${o.id}')">← Volver al pedido</button></div><div class="head"><h2>Editar ${esc(o.numero)}</h2><span class="badge">${bal<=0?"Pagado":"Saldo "+money(bal)}</span></div>
  <div class="grid">
  <div><label>Fecha del pedido</label><input id="edate" type="date" value="${esc(o.fecha||"")}"></div><div><label>Cliente</label><select id="eclient">${clients}</select></div>
  <div><label>Fecha de entrega</label><input id="edelivery" type="date" value="${esc(o.fecha_entrega||"")}"></div>
@@ -992,13 +1043,30 @@ async function viewOrder(id){
  <div style="overflow:auto"><table><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Personalización</th><th>Total</th></tr></thead><tbody>${details}</tbody></table></div>
  <div id="linesEditor"></div>
  <p style="text-align:right"><b>Total:</b> ${money(o.total)} &nbsp; <b>Cobrado:</b> ${money(paid)} &nbsp; <b>Saldo:</b> ${money(bal)}</p>
- <div class="panel" style="margin-top:14px"><h3>Registrar abono</h3>
- <div class="grid"><div><label>Monto</label><input id="payamount" type="number" min=".01" step=".01" ${bal<=0?"disabled":""}></div>
- <div><label>Método</label><select id="paymethod" ${bal<=0?"disabled":""}><option value="">Seleccionar</option><option>Yappy</option><option>Transferencia/ACH</option><option>Tarjeta</option><option>Efectivo</option></select></div>
- <div><label>Referencia</label><input id="payref" ${bal<=0?"disabled":""}></div><div><label>Observación</label><input id="paynote" ${bal<=0?"disabled":""}></div></div>
- <button class="btn" ${bal<=0?"disabled":""} onclick="registerPayment('${o.id}',${bal})">Registrar pago</button></div>
- <h3>Historial de pagos</h3><div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Monto</th><th>Método</th><th>Referencia</th><th>Observación</th></tr></thead><tbody>${pays||'<tr><td colspan="5">Sin pagos registrados</td></tr>'}</tbody></table></div>
- <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`;
+ `;ejOrderScroll();
+}
+function ejDateLabel(s){return /^\d{4}-\d{2}-\d{2}/.test(s||'')?s.slice(0,10).split('-').reverse().join('/'):'—'}
+function ejOrderPanel(){const f=document.getElementById('orderForm'),l=document.getElementById('ejOrderList');if(!f||!l)return null;l.classList.add('hidden');f.classList.remove('hidden');return f}
+function ejOrderBack(){const f=document.getElementById('orderForm'),l=document.getElementById('ejOrderList');if(!f||!l)return;f.classList.add('hidden');f.innerHTML='';l.classList.remove('hidden');l.scrollIntoView({block:'start'})}
+function ejOrderScroll(){document.getElementById('orderForm')?.scrollIntoView({block:'start',behavior:'instant'})}
+async function ejOrderFromHome(id){await show('Pedidos');if(title.textContent==='Pedidos')await viewOrder(id)}
+async function ejOrderRefresh(id){if(title.textContent!=='Pedidos')return;await orders();if(title.textContent==='Pedidos')await viewOrder(id)}
+async function viewOrder(id){
+ const o=(window._orders||[]).find(x=>x.id===id);if(!o)return;
+ const f=ejOrderPanel();if(!f)return;
+ const paid=(o.cobros||[]).reduce((s,c)=>s+Number(c.monto||0),0),bal=Math.max(Number(o.total||0)-paid,0);
+ const meta=(label,value)=>value?`<div><small>${label}</small><b>${esc(value)}</b></div>`:'';
+ const lines=(o.pedido_detalles||[]).map(d=>`<div class="ej-order-item"><div><strong>${esc(d.descripcion)}</strong><small>${esc(d.cantidad)} × ${money(d.precio_unitario)}</small>${d.personalizacion?`<p>${esc(d.personalizacion)}</p>`:''}</div><b>${money(d.total??Number(d.cantidad)*Number(d.precio_unitario))}</b></div>`).join('')||'<p>Sin productos registrados.</p>';
+ const pays=[...(o.cobros||[])].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).map(c=>`<div class="ej-order-item"><div><strong>${esc(c.metodo_pago||'Pago')}</strong><small>${ejDateLabel(c.fecha)}${c.referencia?' · '+esc(c.referencia):''}</small>${c.observacion?`<p>${esc(c.observacion)}</p>`:''}</div><b>${money(c.monto)}</b></div>`).join('');
+ f.innerHTML=`<div class="ej-order-actions"><button class="btn alt" onclick="ejOrderBack()">← Pedidos</button><button class="btn" onclick="editOrder('${o.id}')">Editar pedido</button></div>
+ <div class="ej-order-hero"><div><small>Pedido ${esc(o.numero)}</small><h2>${esc(o.clientes?.nombre||'Sin cliente')}</h2><span>${ejDateLabel(o.fecha)}${o.canal_venta?' · '+esc(o.canal_venta):''}</span></div><span class="badge ${o.estado==='Cancelado'?'out':o.estado==='Pendiente'?'low':''}">${esc(o.estado)}</span></div>
+ <div class="ej-order-totals"><div><small>Total</small><strong>${money(o.total)}</strong></div><div><small>Cobrado</small><strong>${money(paid)}</strong></div><div><small>Saldo</small><strong>${money(bal)}</strong></div></div>
+ <div class="ej-order-section"><div class="ej-order-meta">${meta('Entrega',ejDateLabel(o.fecha_entrega))}${meta('Teléfono',o.telefono||o.clientes?.telefono)}${meta('Instagram',o.instagram)}</div>${deliveryAlert(o.fecha_entrega,o.estado)}${o.observaciones?`<div class="ej-order-notes"><small>Observaciones</small><p>${esc(o.observaciones)}</p></div>`:''}</div>
+ <div class="ej-order-section"><h3>Productos / servicios</h3>${lines}${Number(o.descuento)>0?`<div class="ej-order-item"><span>Descuento</span><b>−${money(o.descuento)}</b></div>`:''}</div>
+ <div class="ej-order-actions">${bal>0&&o.estado!=='Cancelado'?`<button class="btn" onclick="document.getElementById('ejOrderPay').hidden=false;document.getElementById('ejOrderPay').open=true;document.getElementById('ejOrderPay').scrollIntoView({block:'start'})">Registrar abono</button>`:''}<button class="btn alt" onclick="printOrder('${o.id}')">Imprimir / PDF</button></div>
+ ${bal>0&&o.estado!=='Cancelado'?`<details id="ejOrderPay" class="ej-order-section" hidden><summary>Registrar abono</summary><div class="grid"><div><label>Monto</label><input id="payamount" type="number" min=".01" step=".01"></div><div><label>Método</label><select id="paymethod"><option value="">Seleccionar</option><option>Yappy</option><option>Transferencia/ACH</option><option>Tarjeta</option><option>Efectivo</option></select></div><div><label>Referencia</label><input id="payref"></div><div><label>Observación</label><input id="paynote"></div></div><button class="btn" onclick="registerPayment('${o.id}',${bal})">Registrar pago</button></details>`:''}
+ <details class="ej-order-section"><summary>Historial de pagos (${(o.cobros||[]).length})</summary>${pays||'<p>Sin pagos registrados.</p>'}</details>`;
+ ejOrderScroll();
 }
 
 function lineEditorRow(line={}){
@@ -1094,7 +1162,7 @@ async function saveOrderLines(id){
  const {data,error}=await sb.rpc("editar_pedido_lineas_con_descuento",{p_pedido_id:id,p_lineas:lines,p_descuento:descuento});
  if(error)return alert("No se pudo guardar: "+error.message);
  alert('Pedido actualizado. Descuento: '+money(descuento)+' · Total: '+money(data.total)+' · Saldo: '+money(data.saldo));
- await orders();
+ await ejOrderRefresh(id);
 }
 function printOrder(id){
  const o=(window._orders||[]).find(x=>x.id===id); if(!o)return;
@@ -1140,13 +1208,13 @@ async function saveOrderHeader(id,oldStatus){
   const {error:dateError}=await sb.rpc('ej_actualizar_fecha_pedido',{p_pedido_id:id,p_fecha:edate.value});
   if(dateError)return alert("Los demás datos se actualizaron, pero la fecha del pedido no: "+dateError.message);
  }
- alert("Pedido actualizado correctamente.");await orders();
+ alert("Pedido actualizado correctamente.");await ejOrderRefresh(id);
 }
 async function registerPayment(id,balance){
  let amount=Number(payamount.value||0);if(amount<=0)return alert("Indica un monto mayor que cero.");if(amount>balance)return alert("El pago no puede superar el saldo pendiente.");if(!paymethod.value)return alert("Selecciona el método de pago.");
  const {data,error}=await sb.rpc("registrar_abono",{p_pedido_id:id,p_monto:amount,p_metodo_pago:paymethod.value,p_referencia:payref.value||null,p_observacion:paynote.value||null});
  if(error)return alert("No se pudo registrar: "+error.message);
- alert(`Pago registrado. Saldo pendiente: ${money(data.saldo)}`);await orders();
+ alert(`Pago registrado. Saldo pendiente: ${money(data.saldo)}`);await ejOrderRefresh(id);
 }
 
 
@@ -1787,7 +1855,7 @@ async function reports(){
  <div class="panel"><h2>Clientes</h2><div style="overflow:auto"><table><thead><tr><th>Cliente</th><th>Compras del período</th></tr></thead><tbody>${topClients.map(x=>`<tr><td>${esc(x[0])}</td><td>${money(x[1])}</td></tr>`).join('')||'<tr><td colspan="2">Sin ventas a clientes en el período.</td></tr>'}</tbody></table></div></div>
  <div class="panel"><h2>Mermas / Ajustes</h2><div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Ajuste</th><th>Motivo</th></tr></thead><tbody>${adjustments.map(a=>`<tr><td>${new Date(a.fecha).toLocaleString('es-PA')}</td><td>${esc(a.productos?.codigo||'—')} · ${esc(a.productos?.producto||'—')}</td><td>${esc(a.tipo||'—')}</td><td>${Number(a.cantidad)>0?'+':''}${Number(a.cantidad||0)}</td><td>${esc(a.motivo||'—')}</td></tr>`).join('')||'<tr><td colspan="5">Sin ajustes en el período.</td></tr>'}</tbody></table></div></div>`;
 }
-function ejSplitExport(r){if(!r)return [];const rows=[['Resultado de caja estimado',r.net],['Facturas pendientes actuales',r.pending],['Comisiones estimadas',r.fees]];if(!r.partial&&!r.historical&&!r.closedPeriods.length)rows.push(['Stephany 60% pendiente estimado',Math.max(0,r.balanceS)],['Ilianis 40% pendiente estimado',Math.max(0,r.balanceI)],['Stephany ya repartido',r.paidS],['Ilianis ya repartido',r.paidI]);return rows}
+function ejSplitExport(r){if(!r)return [];const rows=[['Período de reparto calculado',r.ranges.map(x=>x.start+' a '+x.end).join('; ')],['Resultado de caja estimado',r.net],['Facturas pendientes actuales',r.pending],['Comisiones estimadas',r.fees]];if(r.ranges.length)rows.push(['Stephany 60% pendiente estimado',Math.max(0,r.balanceS)],['Ilianis 40% pendiente estimado',Math.max(0,r.balanceI)],['Stephany ya repartido',r.paidS],['Ilianis ya repartido',r.paidI]);return rows}
 function exportReportCSV(){let d=reportState.data;if(!d)return;let rows=[['REPORTE EJ INSPIRATION',d.from+' a '+d.to],[],['Concepto','Monto'],['Ventas',d.sales],['Cobrado',d.collected],['Por cobrar',d.receivable],['Costo mercancía vendida',d.cogs],['Compras inventario',d.invPurch],['Costos directos',d.direct],['Gastos operativos',d.oper],['Utilidad bruta estimada',d.gross],['Utilidad estimada',d.profit],...ejSplitExport(d.settlement),[],['PEDIDOS'],['Pedido','Fecha','Cliente','Estado','Total']];d.orders.forEach(o=>rows.push([o.numero,o.fecha,o.clientes?.nombre||'',o.estado,o.total]));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`EJ_Reporte_${d.from}_${d.to}.csv`;a.click();URL.revokeObjectURL(a.href)}
 function printReport(){let d=reportState.data;if(!d)return;let w=window.open('','_blank');w.document.write(`<!doctype html><html><head><title>Reporte EJ Inspiration</title><style>body{font-family:Arial;max-width:900px;margin:35px auto;color:#2c211b}h1,h2{color:#5b3421}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.c{border:1px solid #ddd;padding:14px;border-radius:10px}table{width:100%;border-collapse:collapse;margin:15px 0}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}@media print{button{display:none}}.mobile-menu-btn,.menu-overlay{display:none}
 .product-thumb{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}.photo-empty{width:54px;height:54px;border-radius:9px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:10px;text-align:center;background:#fff}.photo-preview{max-width:120px;max-height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin:4px 0 12px}.photo-modal{position:fixed;inset:0;background:#000a;z-index:120;display:flex;align-items:center;justify-content:center;padding:24px}.photo-modal img{max-width:min(900px,95vw);max-height:88vh;border-radius:14px;background:white}.photo-modal button{position:absolute;top:18px;right:18px;border:0;border-radius:999px;width:42px;height:42px;font-size:22px;cursor:pointer}
