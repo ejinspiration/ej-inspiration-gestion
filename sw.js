@@ -22,22 +22,28 @@ function ejOrderNumber(title,body){
  const m=String(body||'').match(/^(EJ-\d{1,12})(?=\s|$)/);
  return m?m[1]:null;
 }
-function ejOrderURL(numero,invoice=false){
+function ejInvoiceId(title,body){
+ if(title!=='Factura pendiente de revisión')return null;
+ const m=String(body||'').match(/\s*\[factura:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]\s*$/i);
+ return m?m[1]:null;
+}
+function ejOrderURL(numero,invoice=false,id=null){
  const url=new URL(self.registration.scope);
  if(/^EJ-\d{1,12}$/.test(numero||''))url.searchParams.set('pedido',numero);
- if(invoice)url.searchParams.set('facturas','1');
+ if(invoice){if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id||''))url.searchParams.set('factura',id);else url.searchParams.set('facturas','1');}
  return url.href;
 }
 self.addEventListener('push',e=>{
  let p={};try{p=e.data?.json()||{};}catch{}
- const numero=ejOrderNumber(p.title,p.body);
- e.waitUntil(self.registration.showNotification(String(p.title||'EJ Inspiration').slice(0,100),{body:String(p.body||'Tienes una actualización en gestión.').slice(0,160),icon:'./icons/ej-est2014-192.png',badge:'./icons/ej-est2014-192.png',tag:String(p.tag||'ej-notificacion'),data:{pedido:numero}}));
+ const numero=ejOrderNumber(p.title,p.body),id=ejInvoiceId(p.title,p.body);
+ const body=id?String(p.body).replace(/\s*\[factura:[0-9a-f-]{36}\]\s*$/i,''):String(p.body||'Tienes una actualización en gestión.');
+ e.waitUntil(self.registration.showNotification(String(p.title||'EJ Inspiration').slice(0,100),{body:body.slice(0,160),icon:'./icons/ej-est2014-192.png',badge:'./icons/ej-est2014-192.png',tag:String(p.tag||'ej-notificacion'),data:{pedido:numero,factura:id}}));
 });
 self.addEventListener('notificationclick',e=>{
  const n=e.notification;
  const numero=ejOrderNumber(n.title,n.body);
  const invoice=n.title==='Factura pendiente de revisión';
- const url=ejOrderURL(numero,invoice);
+ const url=ejOrderURL(numero,invoice,n.data?.factura||ejInvoiceId(n.title,n.body));
  n.close();
  e.waitUntil((async()=>{
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
