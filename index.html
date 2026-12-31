@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f0e9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EJ Gestión">
-<title>EJ Inspiration | Gestión V25.54</title>
+<title>EJ Inspiration | Gestión V25.55</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#34291f;--brown:#563827;--muted:#8b7b6c;--line:#e6d9c8;--cream:#eadfce;--bad:#f2d2d0;--warn:#f5e5ad;--ok:#dcebd7}
@@ -356,12 +356,30 @@ async function signIn(){
  if(error){loginMsg.textContent="No se pudo iniciar sesión. Revisa correo y contraseña.";return}
  await enterApp(data.user);
 }
+function ejNotificationOrder(){const n=new URLSearchParams(location.search).get("pedido");return /^EJ-\d{1,12}$/.test(n||"")?n:null}
+async function ejOpenNotificationOrder(numero){
+ if(!currentUser||!currentProfile?.activo||!/^EJ-\d{1,12}$/.test(numero))return;
+ const userId=currentUser.id;
+ await show("Pedidos");
+ if(currentUser?.id!==userId||title.textContent!=="Pedidos")return;
+ const matches=(window._orders||[]).filter(o=>o.numero===numero);
+ const form=document.getElementById("orderForm");
+ if(matches.length===1&&form){
+  await viewOrder(matches[0].id);
+  form.scrollIntoView({block:"start",behavior:"instant"});
+ }else{
+  const notice=document.createElement("div");notice.className="panel";notice.setAttribute("role","status");
+  notice.textContent="No se pudo abrir "+numero+". Verifica tu acceso o busca el pedido en la lista.";
+  content.prepend(notice);
+ }
+ const u=new URL(location.href);u.searchParams.delete("pedido");history.replaceState(null,"",u.href);
+}
 async function enterApp(user){
  currentUser=user;
  const {data,error}=await sb.from("profiles").select("nombre,rol,activo,acceso_direccion").eq("id",user.id).single();
  if(error||!data||!data.activo){await sb.auth.signOut();loginMsg.textContent="Este usuario no tiene un perfil activo de EJ Inspiration.";return}
  if(user.id==="8233a5de-13c5-4cfc-ac91-bc28e91e0eed"){const {data:verified,error:verifyError}=await sb.auth.getUser();if(verifyError||!verified.user){await sb.auth.signOut({scope:"local"});loginMsg.textContent="No se pudo verificar tu sesión. Inicia nuevamente.";return;}if(verified.user.app_metadata?.ej_temporary_password===true){ejShowRecovery({user:verified.user});return;}}
- currentProfile=data;login.style.display="none";app.style.display="grid";who.textContent=`${data.nombre} · ${ejOwner()?"Administradora":"Gestión operativa"}`;setupNav();show("Inicio");
+ currentProfile=data;login.style.display="none";app.style.display="grid";who.textContent=`${data.nombre} · ${ejOwner()?"Administradora":"Gestión operativa"}`;setupNav();const numero=ejNotificationOrder();if(numero)await ejOpenNotificationOrder(numero);else show("Inicio");
 }
 async function signOut(){closeMobileMenu();await window.ejPushDeactivate?.(true);await sb.auth.signOut();currentUser=null;currentProfile=null;app.style.display="none";login.style.display="grid";password.value="";loginMsg.textContent=""}
 async function show(m){
