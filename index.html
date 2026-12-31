@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3f0e9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EJ Gestión">
-<title>EJ Inspiration | Gestión V25.56</title>
+<title>EJ Inspiration | Gestión V25.57</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#34291f;--brown:#563827;--muted:#8b7b6c;--line:#e6d9c8;--cream:#eadfce;--bad:#f2d2d0;--warn:#f5e5ad;--ok:#dcebd7}
@@ -59,6 +59,8 @@ main{padding:26px 30px}.top{display:flex;justify-content:space-between;align-ite
 .ej-order-row,.ej-order-home-link{cursor:pointer}.ej-order-row:hover{background:#f1ebde}.ej-order-link{border:0;background:none;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;padding:8px 0;text-align:left}.ej-order-link span{color:var(--muted);padding-left:5px}.ej-order-detail,.ej-order-section,#ejOrderList{scroll-margin-top:84px}#ejOrderList.hidden,#orderForm.hidden,#ejOrderPay[hidden]{display:none!important}.ej-order-detail{max-width:900px;margin-inline:auto;overflow-wrap:anywhere}.ej-order-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ej-order-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 0}.ej-order-hero h2{margin:5px 0;font-size:clamp(21px,4vw,29px)}.ej-order-hero small,.ej-order-hero span:not(.badge),.ej-order-detail small{color:var(--muted);font-size:12px}.ej-order-totals{background:#242120;color:#fff;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px;border-radius:12px}.ej-order-totals small{color:#e4d9c8;display:block}.ej-order-totals strong{font-size:clamp(15px,4vw,22px);display:block;margin-top:6px;font-variant-numeric:tabular-nums}.ej-order-section{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;min-width:0}.ej-order-section h3{margin:0 0 8px}.ej-order-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ej-order-meta small,.ej-order-meta b{display:block}.ej-order-meta b{margin-top:4px}.ej-order-notes{margin-top:12px}.ej-order-notes p,.ej-order-item p{margin:4px 0;white-space:pre-wrap}.ej-order-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ej-order-item>div{min-width:0}.ej-order-item>b{white-space:nowrap}.ej-order-item small{display:block;margin-top:5px}.ej-order-section summary{cursor:pointer;font-weight:700}.ej-order-section[open] summary{margin-bottom:12px}
 @media(max-width:800px){#orderTable{min-width:0!important;width:100%;display:block}#orderTable thead{display:none}#orderTable tbody{display:grid;gap:10px}#orderTable tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}#orderTable td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}#orderTable td:nth-child(1){grid-column:1/-1}#orderTable td:nth-child(3){grid-column:1/-1;grid-row:2;font-size:16px;font-weight:700}#orderTable td:nth-child(2){grid-column:1}#orderTable td:nth-child(4){grid-column:2}#orderTable td:nth-child(5){grid-column:1/-1}#orderTable td:nth-child(2)::before,#orderTable td:nth-child(4)::before,#orderTable td:nth-child(6)::before,#orderTable td:nth-child(7)::before{display:block;color:var(--muted);font-size:10px;font-weight:700}#orderTable td:nth-child(2)::before{content:"Fecha"}#orderTable td:nth-child(4)::before{content:"Entrega"}#orderTable td:nth-child(6)::before{content:"Total"}#orderTable td:nth-child(7)::before{content:"Saldo"}#orderTable .ej-order-link{font-size:15px;padding:0;min-height:24px}.ej-order-detail #editLines .v12line>div:first-child{grid-template-columns:1fr 1fr!important}.ej-order-detail #editLines .v12line>div:first-child>div:first-child,.ej-order-detail #editLines .v12line>div:first-child>div:nth-child(4){grid-column:1/-1}.ej-order-totals{padding:12px 9px;gap:6px}.ej-order-section{padding:12px}.ej-order-detail .grid{grid-template-columns:minmax(0,1fr)}.ej-order-detail input,.ej-order-detail select{min-width:0;width:100%}}
 .ej-split-detail{margin:12px 0;border-top:1px solid var(--line);padding-top:12px}.ej-split-detail summary{cursor:pointer;font-weight:700}.ej-split-detail[open] summary{margin-bottom:10px}.ej-split-base{flex-direction:column;align-items:flex-start}.ej-split-base b{font-size:29px}.ej-split-person .ej-home-number{font-size:clamp(16px,4vw,26px)}.ej-split-warning{font-size:12px;color:#79572d;margin:8px 0}.ej-split-detail table{min-width:0!important}.ej-split-detail td{white-space:normal}
+/* V25.57 Facturas */
+.ej-invoice-upload{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:14px;overflow:hidden}.ej-invoice-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.ej-invoice-row{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}.ej-invoice-row:hover{background:#f5f0e7}.ej-invoice-row>div{min-width:0;overflow-wrap:anywhere}.ej-invoice-row>div:last-child{text-align:right}.ej-invoice-row small{display:block;color:var(--muted);margin-top:5px}.ej-invoice-review{scroll-margin-top:85px;max-width:850px;margin-inline:auto}.ej-invoice-file{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.ej-invoice-file a{text-decoration:none}.ej-invoice-review label{display:block}.ej-invoice-review [hidden]{display:none!important}.ej-invoice-line{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.ej-invoice-subtotal{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}.ej-invoice-review textarea{background:white;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--ink);font:inherit}.ej-invoice-review fieldset:disabled{opacity:.85}.ej-invoice-review fieldset:disabled button{display:none}.ej-invoice-intake h3{margin:14px 0 6px}#ejInvoiceSum{font-weight:700}.ej-invoice-review input,.ej-invoice-review select{min-width:0}@media(max-width:600px){.ej-invoice-intake .head{display:block}.ej-invoice-upload{width:100%;margin:8px 0}.ej-invoice-review .grid{grid-template-columns:minmax(0,1fr)}.ej-invoice-file>*{flex:1;text-align:center}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest?v=est2014">
 <link rel="icon" type="image/png" href="./icons/ej-est2014-192.png">
@@ -385,8 +387,9 @@ async function enterApp(user){
  if(user.id==="8233a5de-13c5-4cfc-ac91-bc28e91e0eed"){const {data:verified,error:verifyError}=await sb.auth.getUser();if(verifyError||!verified.user){await sb.auth.signOut({scope:"local"});loginMsg.textContent="No se pudo verificar tu sesión. Inicia nuevamente.";return;}if(verified.user.app_metadata?.ej_temporary_password===true){ejShowRecovery({user:verified.user});return;}}
  currentProfile=data;login.style.display="none";app.style.display="grid";who.textContent=`${data.nombre} · ${ejOwner()?"Administradora":"Gestión operativa"}`;setupNav();const numero=ejNotificationOrder();if(numero)await ejOpenNotificationOrder(numero);else show("Inicio");
 }
-async function signOut(){closeMobileMenu();await window.ejPushDeactivate?.(true);await sb.auth.signOut();currentUser=null;currentProfile=null;app.style.display="none";login.style.display="grid";password.value="";loginMsg.textContent=""}
+async function signOut(){ejInvoiceClear();closeMobileMenu();await window.ejPushDeactivate?.(true);await sb.auth.signOut();currentUser=null;currentProfile=null;app.style.display="none";login.style.display="grid";password.value="";loginMsg.textContent=""}
 async function show(m){
+ if(m!=="Compras y Gastos")ejInvoiceClear();
  if(ejPrivateModules.has(m)&&!ejOwner())return show("Inicio");
  title.textContent=m;const fin=ejOwner()&&ejFinanceRoutes.includes(m);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.route===(fin?"Finanzas":m)));ejFinanceToolbar(m,fin);
  content.innerHTML='<div class="panel">Cargando...</div>';
@@ -1574,7 +1577,198 @@ async function approveFinance(tipo){
  alert('Movimiento confirmado y registrado.');await cashBanks(tipo==='devolucion_stephany'?'aportes':'fondo');
 }
 
+let ejInvoiceCurrent=null,ejInvoiceBusy=false,ejInvoicePreview=null,ejInvoiceOcrLoader=null;
+function ejInvoiceEmpty(){return {fecha:'',proveedor:'',numero:'',total:'',pago:'',metodo:'',origen:'',notas:'',lineas:[]}}
+function ejInvoiceNewLine(){return {descripcion:'',cantidad:'1',costo_unitario:'',destino:'',producto_id:'',pedido_id:'',categoria_gasto:'',categoria_inventario:'',color:'',talla:''}}
+function ejInvoiceFileBytes(base64){const str=atob(base64),a=new Uint8Array(str.length);for(let i=0;i<str.length;i++)a[i]=str.charCodeAt(i);return a}
+function ejInvoiceBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)})}
+function ejInvoiceActive(){return title.textContent==='Compras y Gastos'&&!!document.getElementById('ejInvoiceEditor')}
+function ejInvoiceClear(){if(ejInvoicePreview)URL.revokeObjectURL(ejInvoicePreview);ejInvoicePreview=null;ejInvoiceCurrent=null}
+function ejInvoiceOptions(values,selected){return values.map(([v,label])=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(label)}</option>`).join('')}
+async function ejInvoiceList(){
+ const host=document.getElementById('ejInvoiceList');if(!host)return;
+ host.textContent='Cargando facturas…';
+ try{
+ const rows=await ejHomeRead(()=>sb.from('ej_facturas_revision').select('id,archivo_nombre,estado,creado_en,datos,compra_id'));
+ if(!host.isConnected)return;
+ rows.sort((a,b)=>String(b.creado_en).localeCompare(String(a.creado_en)));
+ const card=x=>`<button class="ej-invoice-row" onclick="ejInvoiceOpen('${x.id}')"><div><strong>${esc(x.datos?.proveedor||x.archivo_nombre)}</strong><small>${esc(x.datos?.numero||'Sin referencia')} · ${esc(x.datos?.fecha||x.creado_en.slice(0,10))}</small></div><div><b>${x.datos?.total!==''&&x.datos?.total!=null?money(x.datos.total):'—'}</b><small>${esc(x.estado)} ›</small></div></button>`;
+ const pending=rows.filter(x=>x.estado==='Pendiente de revisión'),done=rows.filter(x=>x.estado==='Registrada');
+ host.innerHTML=`<h3>Pendientes de revisión (${pending.length})</h3>${pending.map(card).join('')||'<p class="ej-home-note">No hay facturas pendientes.</p>'}<details class="ej-split-detail"><summary>Historial de facturas (${done.length})</summary>${done.map(card).join('')||'<p>Sin facturas registradas.</p>'}</details>`;
+ }catch(e){if(host.isConnected)host.textContent='No se pudo consultar la bandeja: '+(e.message||'Error de conexión')}
+}
+async function ejInvoiceUpload(input){
+ const file=input.files?.[0];if(!file||ejInvoiceBusy)return;
+ if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)||file.size<1||file.size>6*1024*1024){input.value='';return alert('Adjunta JPG, PNG, WebP o PDF de hasta 6 MB. Para HEIC, utiliza una captura o conviértela a JPG.')}
+ ejInvoiceBusy=true;const msg=document.getElementById('ejInvoiceStatus');msg.textContent='Guardando factura como pendiente…';input.disabled=true;
+ let newId=null;
+ try{
+ const bytes=await file.arrayBuffer(),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ const base64=await ejInvoiceBase64(file);
+ const {data,error}=await sb.from('ej_facturas_revision').insert({archivo_nombre:file.name.slice(0,255),archivo_tipo:file.type,archivo_base64:base64,archivo_sha:sha,datos:ejInvoiceEmpty()}).select('id').single();
+ if(error){if(error.code==='23505')throw Error('Este archivo ya está en la bandeja. No lo adjuntes de nuevo.');throw error}
+ newId=data.id;if(msg.isConnected)msg.textContent='Factura guardada. Pendiente de revisión.';
+ }catch(e){if(msg.isConnected)msg.textContent=e.message||'No se pudo guardar.'}
+ finally{ejInvoiceBusy=false;input.disabled=false;input.value=''}
+ if(newId&&ejInvoiceActive()){await ejInvoiceList();await ejInvoiceOpen(newId);if(ejInvoiceCurrent?.id===newId)await ejInvoiceScan()}
+}
+async function ejInvoiceOpen(id){
+ if(ejInvoiceBusy)return;
+ if(ejInvoiceCurrent?.estado==='Pendiente de revisión'&&!confirm('¿Abrir otra factura? Los cambios sin guardar se perderán.'))return;
+ const host=document.getElementById('ejInvoiceEditor');if(!host)return;
+ ejInvoiceClear();host.innerHTML='<p>Cargando factura…</p>';
+ const {data,error}=await sb.from('ej_facturas_revision').select('*').eq('id',id).single();
+ if(!host.isConnected)return;if(error){host.textContent='No se pudo abrir: '+error.message;return}
+ ejInvoiceCurrent=data;const b=new Blob([ejInvoiceFileBytes(data.archivo_base64)],{type:data.archivo_tipo});ejInvoicePreview=URL.createObjectURL(b);
+ ejInvoiceRender();host.scrollIntoView({block:'start'});
+}
+function ejInvoiceClose(){if(ejInvoiceBusy)return;if(ejInvoiceCurrent?.estado==='Pendiente de revisión'&&!confirm('¿Cerrar? Los cambios sin guardar se perderán.'))return;ejInvoiceClear();const h=document.getElementById('ejInvoiceEditor');if(h)h.innerHTML=''}
+function ejInvoiceRow(line,i,locked){
+ const l={...ejInvoiceNewLine(),...line},d=l.destino;
+ const inv=(window._cgInv||[]).map(x=>[x.id,`${x.codigo} · ${x.producto}${x.color?' · '+x.color:''}${x.talla?' · '+x.talla:''}${x.medida?' · '+x.medida:''}`]);
+ const orders=(window._cgOrders||[]).map(x=>[x.id,`${x.numero} · ${x.clientes?.nombre||''}`]);
+ const field=(key,label,type='text',attrs='')=>`<label>${label}<input data-k="${key}" type="${type}" value="${esc(l[key])}" ${attrs}></label>`;
+ return `<div class="ej-invoice-line" data-index="${i}"><div class="head"><strong>Artículo ${i+1}</strong>${locked?'':`<button type="button" class="btn alt" onclick="ejInvoiceRemove(${i})">Quitar</button>`}</div>
+ ${field('descripcion','Descripción')}<div class="grid">${field('cantidad','Cantidad','number','step=".01" min=".01"')}${field('costo_unitario','Costo unitario final ($)','number','step=".0001" min="0"')}</div>
+ <label>¿Para qué es este artículo?<select data-k="destino" onchange="ejInvoiceDestination(this)">${ejInvoiceOptions([['','Seleccionar destino'],['Mercancía para inventario','Mercancía para inventario'],['Compra directa para pedido','Insumo / compra para un pedido'],['Gasto operativo','Gasto / insumo de consumo']],d)}</select></label>
+ <div data-dest="Mercancía para inventario" ${d!=='Mercancía para inventario'?'hidden':''}><label>Producto de inventario<select data-k="producto_id" onchange="ejInvoiceDestination(this)">${ejInvoiceOptions([['','Elegir producto existente'],['nuevo','+ Crear artículo nuevo'],...inv],l.producto_id)}</select></label><div data-new ${l.producto_id!=='nuevo'?'hidden':''}><p class="ej-home-note">Se creará al aprobar, no antes.</p>${field('categoria_inventario','Categoría de inventario')}<div class="grid">${field('color','Color')}${field('talla','Talla / variante')}</div></div></div>
+ <div data-dest="Compra directa para pedido" ${d!=='Compra directa para pedido'?'hidden':''}><label>Pedido relacionado<select data-k="pedido_id">${ejInvoiceOptions([['','Seleccionar pedido'],...orders],l.pedido_id)}</select></label></div>
+ <div data-dest="Gasto operativo" ${d!=='Gasto operativo'?'hidden':''}>${field('categoria_gasto','Categoría del gasto')}</div>
+ <div class="ej-invoice-subtotal">Subtotal <b data-line-total>${money(Number(l.cantidad||0)*Number(l.costo_unitario||0))}</b></div></div>`;
+}
+function ejInvoiceDestination(el){const row=el.closest('.ej-invoice-line');if(!row)return;const d=row.querySelector('[data-k="destino"]').value;row.querySelectorAll('[data-dest]').forEach(x=>x.hidden=x.dataset.dest!==d);row.querySelector('[data-new]').hidden=row.querySelector('[data-k="producto_id"]').value!=='nuevo'}
+function ejInvoiceRead(){
+ const host=document.getElementById('ejInvoiceEditor');if(!host||!ejInvoiceCurrent)return null;
+ const d={...ejInvoiceEmpty()};host.querySelectorAll('[data-invoice]').forEach(x=>d[x.dataset.invoice]=x.value.trim());
+ d.lineas=[...host.querySelectorAll('.ej-invoice-line')].map(row=>{const l=ejInvoiceNewLine();row.querySelectorAll('[data-k]').forEach(x=>l[x.dataset.k]=x.value.trim());return l});
+ return d;
+}
+function ejInvoiceTotals(){
+ const host=document.getElementById('ejInvoiceEditor');if(!host)return;let total=0;
+ host.querySelectorAll('.ej-invoice-line').forEach(row=>{const n=Number(row.querySelector('[data-k="cantidad"]').value||0)*Number(row.querySelector('[data-k="costo_unitario"]').value||0);const q=Math.round((n+Number.EPSILON)*100)/100;row.querySelector('[data-line-total]').textContent=money(q);total+=q});
+ const declared=host.querySelector('[data-invoice="total"]')?.value;const out=document.getElementById('ejInvoiceSum');if(out)out.textContent='Suma de artículos: '+money(total)+(declared!==''?' · Diferencia: '+money(Number(declared)-total):'');
+}
+function ejInvoiceAdd(){if(ejInvoiceBusy)return;const d=ejInvoiceRead();if(!d||d.lineas.length>=100)return;ejInvoiceCurrent.datos=d;ejInvoiceCurrent.texto_ocr=document.getElementById('ejInvoiceText').value;d.lineas.push(ejInvoiceNewLine());ejInvoiceRender()}
+function ejInvoiceRemove(i){if(ejInvoiceBusy)return;const d=ejInvoiceRead();if(!d)return;ejInvoiceCurrent.datos=d;ejInvoiceCurrent.texto_ocr=document.getElementById('ejInvoiceText').value;d.lineas.splice(i,1);ejInvoiceRender()}
+function ejInvoiceRender(){
+ const f=ejInvoiceCurrent,h=document.getElementById('ejInvoiceEditor');if(!f||!h)return;
+ const d={...ejInvoiceEmpty(),...(f.datos||{})},locked=f.estado==='Registrada';
+ const field=(key,label,type='text',attrs='')=>`<label>${label}<input data-invoice="${key}" type="${type}" value="${esc(d[key])}" ${attrs}></label>`;
+ const select=(key,label,opts)=>`<label>${label}<select data-invoice="${key}">${ejInvoiceOptions(opts,d[key])}</select></label>`;
+ h.innerHTML=`<section class="panel ej-invoice-review"><div class="head"><div><h2>Revisar factura</h2><span class="badge ${locked?'':'low'}">${esc(f.estado)}</span></div><button class="btn alt" onclick="ejInvoiceClose()">Cerrar</button></div>
+ <div class="ej-invoice-file"><a class="btn alt" href="${esc(ejInvoicePreview)}" download="${esc(f.archivo_nombre)}">Descargar original</a>${!locked?'<button class="btn alt" onclick="ejInvoiceScan()">Escanear datos</button>':''}</div>
+ ${f.archivo_tipo.startsWith('image/')?`<details class="ej-split-detail"><summary>Ver foto original</summary><img alt="Factura adjunta" src="${esc(ejInvoicePreview)}" style="width:100%;max-height:500px;object-fit:contain"></details>`:''}
+ <p id="ejInvoiceReviewStatus" role="status" class="ej-home-note">${locked?'Factura ya registrada.':'Confirma los datos extraídos y clasifica cada artículo antes de aprobar.'}</p>
+ <fieldset ${locked?'disabled':''} style="border:0;padding:0;margin:0;min-width:0"><div class="grid">
+ ${field('fecha','Fecha de factura','date',`max="${ejPanamaToday()}"`)}${field('proveedor','Proveedor / comercio')}${field('numero','Número de factura / referencia única')}${field('total','Total real de la factura ($)','number','step=".01" min=".01"')}
+ ${select('pago','Estado del pago',[['','Seleccionar'],['pagado','Pagada'],['pendiente','Pendiente de pago']])}${select('metodo','Método de pago',[['','Seleccionar / no pagada'],...['Efectivo','Yappy','Transferencia / ACH','Tarjeta','Otro'].map(v=>[v,v])])}${select('origen','Origen del dinero',[['','Seleccionar / no pagada'],['efectivo_ej','Efectivo EJ'],['yappy_ej','Yappy EJ'],['bac_ej','BAC EJ'],['propietaria','Dinero personal de Stephany']])}${field('notas','Observaciones')}</div>
+ <h3>Artículos y gastos</h3><p class="ej-home-note">Usa el costo unitario final, incluyendo la parte de impuestos y descuentos que corresponda. La suma debe coincidir con el total de la factura.</p><div>${(d.lineas||[]).map((l,i)=>ejInvoiceRow(l,i,locked)).join('')}</div>
+ ${locked?'':'<button class="btn alt" onclick="ejInvoiceAdd()">+ Agregar artículo o gasto</button>'}<p id="ejInvoiceSum"></p>
+ <details class="ej-split-detail"><summary>Texto leído de la factura</summary><textarea id="ejInvoiceText" rows="8" style="width:100%;resize:vertical">${esc(f.texto_ocr||'')}</textarea></details></fieldset>
+ ${locked?'':`<div class="ej-invoice-file"><button class="btn alt" onclick="ejInvoiceSave()">Guardar pendiente</button><button class="btn" onclick="ejInvoiceApprove()">Aprobar y registrar</button></div>`}</section>`;
+ h.querySelector('fieldset').addEventListener('input',ejInvoiceTotals);ejInvoiceTotals();
+}
+async function ejInvoiceSave(){
+ if(ejInvoiceBusy||ejInvoiceCurrent?.estado!=='Pendiente de revisión')return;
+ const f=ejInvoiceCurrent,d=ejInvoiceRead(),txt=document.getElementById('ejInvoiceText').value.slice(0,50000),msg=document.getElementById('ejInvoiceReviewStatus');
+ ejInvoiceBusy=true;try{const {data,error}=await sb.from('ej_facturas_revision').update({datos:d,texto_ocr:txt,actualizado_en:new Date().toISOString()}).eq('id',f.id).eq('actualizado_en',f.actualizado_en).eq('estado','Pendiente de revisión').select('actualizado_en').maybeSingle();
+ if(error||!data)throw Error(error?.message||'La factura cambió en otro dispositivo. Vuelve a abrirla.');
+ f.datos=d;f.texto_ocr=txt;f.actualizado_en=data.actualizado_en;if(msg.isConnected)msg.textContent='Guardada · pendiente de revisión.';await ejInvoiceList();
+ }catch(e){if(msg.isConnected)msg.textContent=e.message}finally{ejInvoiceBusy=false}
+}
+function ejInvoiceValidate(d){
+ if(!d.fecha||!d.proveedor||!d.numero||!d.pago||!d.lineas.length||!d.total||Number(d.total)<=0)return 'Confirma fecha, proveedor, referencia, pago, total y artículos.';
+ if(d.pago==='pagado'&&(!d.metodo||!d.origen))return 'Confirma método y origen del dinero.';
+ let total=0;for(const l of d.lineas){if(!l.descripcion||!l.destino||!l.cantidad||Number(l.cantidad)<=0||l.costo_unitario===''||!Number.isFinite(Number(l.costo_unitario))||Number(l.costo_unitario)<0)return 'Revisa descripción, destino, cantidad y costo de cada artículo.';
+ if(l.destino==='Mercancía para inventario'&&!l.producto_id)return 'Selecciona producto existente o crear nuevo.';
+ if(l.destino==='Compra directa para pedido'&&!l.pedido_id)return 'Selecciona el pedido relacionado.';
+ if(l.destino==='Gasto operativo'&&!l.categoria_gasto)return 'Indica la categoría de cada gasto.';
+ total+=Math.round((Number(l.cantidad)*Number(l.costo_unitario)+Number.EPSILON)*100);}
+ if(total!==Math.round(Number(d.total)*100))return 'La suma de los artículos no coincide con el total de la factura.';
+ return '';
+}
+async function ejInvoiceApprove(){
+ if(ejInvoiceBusy||ejInvoiceCurrent?.estado!=='Pendiente de revisión')return;
+ const f=ejInvoiceCurrent,d=ejInvoiceRead(),msg=document.getElementById('ejInvoiceReviewStatus'),err=ejInvoiceValidate(d);if(err)return alert(err);
+ if(!confirm('¿Confirmas que revisaste la factura original, cantidades, costos, clasificación y total? Al aprobar se registrará el gasto y se actualizará el inventario solo de la mercancía.'))return;
+ ejInvoiceBusy=true;msg.textContent='Registrando factura…';
+ try{const {data,error}=await sb.rpc('ej_aprobar_factura',{p_id:f.id,p_actualizado:f.actualizado_en,p_datos:d,p_texto:document.getElementById('ejInvoiceText').value.slice(0,50000)});
+ if(error)throw error;alert('Factura registrada correctamente: '+money(data.total));ejInvoiceClear();if(ejInvoiceActive())await purchasesExpenses();
+ }catch(e){if(msg.isConnected)msg.textContent='No se registró: '+(e.message||'Error de conexión')}finally{ejInvoiceBusy=false}
+}
+function ejInvoiceNumber(s){
+ let v=String(s||'').replace(/B\s*\/\.?\s*/gi,'').replace(/[$\s]/g,'').replace(/[^\d.,-]/g,'');
+ if(!v)return null;
+ if(v.includes(',')&&v.includes('.'))v=v.lastIndexOf(',')>v.lastIndexOf('.')?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,'');
+ else if(v.includes(','))v=/,\d{1,2}$/.test(v)?v.replace(',','.'):v.replace(/,/g,'');
+ const n=Number(v);return Number.isFinite(n)&&n>=0?n:null;
+}
+function ejInvoiceParse(raw){
+ const d=ejInvoiceEmpty(),lines=String(raw||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const amount='(?:B\\s*\\/.?\\s*|\\$\\s*)?\\d[\\d.,]*[.,]\\d{2}';
+ const excluded=/\b(subtotal|total|itbms|iva|tax|descuento|discount|cambio|efectivo|tarjeta|pago|saldo|vuelto|factura|invoice|fecha|ruc|dv|cuf[e]?|cliente|cantidad|precio|descripci[oó]n)\b/i;
+ const totals=lines.map(x=>x.match(new RegExp('^(?:\\s*(?:gran\\s+)?total(?:\\s+(?:a\\s+pagar|factura|general|final))?|importe\\s+total)\\s*[:=]?\\s*('+amount+')\\s*$','i'))).filter(Boolean);
+ if(totals.length){const v=ejInvoiceNumber(totals.at(-1)[1]);if(v!==null)d.total=String(v)}
+ const invoice=lines.map(x=>x.match(/(?:factura|invoice|comprobante|recibo)\s*(?:fiscal|electr[oó]nica)?\s*(?:(?:n(?:[úu]m(?:ero)?|ro|[.°ºo])?)\s*)?[:#-]?\s*([A-Z0-9][A-Z0-9-]{2,30})\s*$/i)).filter(Boolean).find(m=>/\d/.test(m[1]));if(invoice)d.numero=invoice[1];
+ const date=String(raw).match(/\b(\d{4})[/-](\d{1,2})[/-](\d{1,2})\b/)||String(raw).match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+ if(date){let y,m,day;if(date[1].length===4){[,y,m,day]=date}else{[,day,m,y]=date}const iso=y+'-'+m.padStart(2,'0')+'-'+day.padStart(2,'0'),t=new Date(iso+'T12:00:00Z');if(!isNaN(t)&&t.toISOString().slice(0,10)===iso)d.fecha=iso}
+ d.proveedor=lines.slice(0,5).find(x=>/[A-Za-zÁÉÍÓÚÑ]/.test(x)&&!excluded.test(x)&&x.length>=3&&x.length<=80&&!/\d{5,}/.test(x))||'';
+ for(const line of lines){
+  if(excluded.test(line)||d.lineas.length>=100)continue;
+  // Only propose rows with a description and two amounts that reconcile.
+  const head=line.match(new RegExp('^(\\d+(?:[.,]\\d{1,3})?)\\s*(?:x\\s*)?(.+?)\\s+('+amount+')\\s+('+amount+')$','i'));
+  const tail=line.match(new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d{1,3})?)\\s+('+amount+')\\s+('+amount+')$','i'));
+  const m=head||tail;if(!m)continue;
+  const desc=(head?m[2]:m[1]).trim(),q=ejInvoiceNumber(head?m[1]:m[2]),c=ejInvoiceNumber(m[3]),total=ejInvoiceNumber(m[4]);
+  if(!desc||!/[A-Za-zÁÉÍÓÚÑ]/.test(desc)||!q||c==null||total==null||Math.abs(q*c-total)>0.011)continue;
+  const l={...ejInvoiceNewLine(),descripcion:desc,cantidad:String(q),costo_unitario:String(c)};
+  const inv=(window._cgInv||[]).filter(x=>normalizeText(x.producto).trim()===normalizeText(desc).trim());if(inv.length===1)l.producto_id=inv[0].id;
+  d.lineas.push(l);
+ }
+ return d;
+}
+async function ejInvoiceWorker(){
+ if(!window.Tesseract){
+  if(!ejInvoiceOcrLoader)ejInvoiceOcrLoader=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>{ejInvoiceOcrLoader=null;s.remove();reject(Error('No se pudo descargar el lector de imágenes.'))};document.head.append(s)});
+  await ejInvoiceOcrLoader;
+ }
+ return await window.Tesseract.createWorker(['spa','eng'],1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1'});
+}
+async function ejInvoiceExtract(f){
+ const bytes=ejInvoiceFileBytes(f.archivo_base64);let worker=null,pdf=null;
+ const recognize=async(image)=>{if(!worker)worker=await ejInvoiceWorker();const r=await worker.recognize(image);return r.data.text||''};
+ try{
+ if(f.archivo_tipo!=='application/pdf')return {text:await recognize(new Blob([bytes],{type:f.archivo_tipo})),partial:false};
+ const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs');
+ lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs';
+ pdf=await lib.getDocument({data:bytes,isEvalSupported:false}).promise;let pages=[];
+ for(let i=1;i<=Math.min(pdf.numPages,5);i++){
+  const page=await pdf.getPage(i),t=await page.getTextContent();let str=t.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('');
+  if(str.trim().length<30){const vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas');const scale=Math.min(1,2100/Math.max(vp.width,vp.height)),view=page.getViewport({scale:1.6*scale});canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;str=await recognize(canvas);canvas.width=canvas.height=1}
+  pages.push(str);page.cleanup();
+ }
+ return {text:pages.join('\n'),partial:pdf.numPages>5};
+ }finally{if(worker)await worker.terminate();if(pdf)await pdf.destroy()}
+}
+async function ejInvoiceScan(){
+ const f=ejInvoiceCurrent,msg=document.getElementById('ejInvoiceReviewStatus');if(ejInvoiceBusy||!msg||f?.estado!=='Pendiente de revisión')return;
+ const prev=ejInvoiceRead();if((prev.lineas.length||prev.fecha||prev.proveedor||prev.numero||prev.total)&&!confirm('¿Escanear de nuevo? Se conservarán los datos ya escritos y se propondrán solo los campos vacíos.'))return;
+ ejInvoiceBusy=true;msg.textContent='Leyendo factura en el dispositivo… Puede tardar hasta unos minutos.';
+ try{
+ const result=await ejInvoiceExtract(f);
+ if(!ejInvoiceActive()||ejInvoiceCurrent?.id!==f.id)return;
+ const raw=result.text.slice(0,50000),p=ejInvoiceParse(raw),d={...prev};
+ for(const k of ['fecha','proveedor','numero','total'])if(!d[k]&&p[k])d[k]=p[k];
+ if(!d.lineas.length)d.lineas=p.lineas;
+ f.datos=d;f.texto_ocr=raw;ejInvoiceRender();
+ const m=document.getElementById('ejInvoiceReviewStatus');m.textContent=result.partial?'Se leyeron las primeras 5 páginas. Revisa manualmente las restantes.':'Lectura completada. Verifica los datos contra el original; ninguna línea se aprueba automáticamente.';
+ ejInvoiceBusy=false;await ejInvoiceSave();
+ if(result.partial&&m.isConnected)m.textContent='Pendiente de revisión · se leyeron las primeras 5 páginas.';
+ }catch(e){if(msg.isConnected)msg.textContent='No se pudo leer automáticamente. La factura sigue pendiente; puedes completar los campos manualmente. '+(e.message||'')}
+ finally{ejInvoiceBusy=false}
+}
 async function purchasesExpenses(){
+ ejInvoiceClear();
  const [{data:records,error},{data:inv},{data:ords},{data:sups}]=await Promise.all([
   ejReportRows(()=>sb.from("compras_gastos").select("*,compra_gasto_detalles(*)").order("fecha",{ascending:false}).order("created_at",{ascending:false})),
   sb.from("productos").select("id,codigo,producto,color,talla,medida,existencia,costo_unitario").eq("activo",true).order("producto"),
@@ -1597,9 +1791,10 @@ async function purchasesExpenses(){
  <div class="card">Compras inventario<div class="metric">${money(inventoryTotal)}</div></div>
  <div class="card">Costos directos<div class="metric">${money(directTotal)}</div></div>
  <div class="card">Gastos operativos<div class="metric">${money(operatingTotal)}</div></div></div>
- <div class="panel"><div class="head"><h2>Compras y Gastos</h2><button class="btn" onclick="purchaseExpenseForm()">+ Registrar compra/gasto</button></div>
+ <section class="panel ej-invoice-intake"><div class="head"><div><h2>Facturas</h2><p class="ej-home-note">Escanea una foto o adjunta un PDF. Revisa antes de registrar.</p></div><label class="btn ej-invoice-upload">+ Escanear / adjuntar<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="ejInvoiceUpload(this)" aria-label="Adjuntar factura"></label></div><p id="ejInvoiceStatus" role="status" class="ej-home-note"></p><div id="ejInvoiceList"></div></section><div id="ejInvoiceEditor"></div><div class="panel"><div class="head"><h2>Compras y Gastos</h2><button class="btn" onclick="purchaseExpenseForm()">+ Registrar compra/gasto</button></div>
  <div id="cgForm" class="hidden"></div><div id="cgView"></div>
  <div style="overflow:auto"><table><thead><tr><th>Fecha</th><th>Proveedor</th><th>Factura / comprobante</th><th>Método</th><th>Origen del dinero</th><th>Total</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan="6">Aún no hay registros.</td></tr>`}</tbody></table></div></div>`;
+ await ejInvoiceList();
 }
 function purchaseExpenseForm(){
  expenseLines=[];cgForm.classList.remove("hidden");cgView.innerHTML="";
