@@ -16,10 +16,34 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EJ Gestión</title><body style="background:#f6f1e8;color:#34291f;font:16px Arial,sans-serif;padding:36px;max-width:540px;margin:auto"><h1>EJ Inspiration</h1><h2>Sin conexión</h2><p>Conéctate a internet para consultar información actualizada y registrar pedidos con seguridad.</p><button onclick="location.reload()" style="padding:14px 22px;border:0;border-radius:10px;background:#563827;color:white">Reintentar</button></body></html>`, {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})));
 });
 
+// El número del pedido ya viene en la notificación; no se exponen datos del cliente.
+function ejOrderNumber(title,body){
+ if(!/^Nuevo pedido$/i.test(String(title||'').trim()))return null;
+ const m=String(body||'').match(/^(EJ-\d{1,12})(?=\s|$)/);
+ return m?m[1]:null;
+}
+function ejOrderURL(numero){
+ const url=new URL(self.registration.scope);
+ if(/^EJ-\d{1,12}$/.test(numero||''))url.searchParams.set('pedido',numero);
+ return url.href;
+}
 self.addEventListener('push',e=>{
-  let p={};try{p=e.data?.json()||{};}catch{}
-  e.waitUntil(self.registration.showNotification(String(p.title||'EJ Inspiration').slice(0,100),{body:String(p.body||'Tienes una actualización en gestión.').slice(0,160),icon:'./icons/ej-est2014-192.png',badge:'./icons/ej-est2014-192.png',tag:String(p.tag||'ej-notificacion'),data:{url:self.registration.scope}}));
+ let p={};try{p=e.data?.json()||{};}catch{}
+ const numero=ejOrderNumber(p.title,p.body);
+ e.waitUntil(self.registration.showNotification(String(p.title||'EJ Inspiration').slice(0,100),{body:String(p.body||'Tienes una actualización en gestión.').slice(0,160),icon:'./icons/ej-est2014-192.png',badge:'./icons/ej-est2014-192.png',tag:String(p.tag||'ej-notificacion'),data:{pedido:numero}}));
 });
 self.addEventListener('notificationclick',e=>{
- e.notification.close();e.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});const target=windows.find(c=>c.url.startsWith(self.registration.scope));if(target){await target.focus();return;}await self.clients.openWindow(self.registration.scope);})());
+ const n=e.notification;
+ const numero=ejOrderNumber(n.title,n.body);
+ const url=ejOrderURL(numero);
+ n.close();
+ e.waitUntil((async()=>{
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  const target=windows.find(c=>c.url.startsWith(self.registration.scope));
+  if(target){
+   if(!numero){await target.focus();return;}
+   try{const opened=await target.navigate(url);if(opened){await opened.focus();return;}}catch{}
+  }
+  await self.clients.openWindow(url);
+ })());
 });
